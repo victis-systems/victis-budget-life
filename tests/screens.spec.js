@@ -4,6 +4,12 @@ const { SAMPLE, start, tab, openSettings, openDataSheet } = require('./app');
 
 const DATASETS = { empty: {}, 'sample data': SAMPLE };
 
+test('the app under test is Budget Life', async ({ page }) => {
+  await start(page);
+  expect(await page.evaluate(() => window.VICTIS_LIFE_TAB)).toBe(17);
+  expect(await page.title()).toMatch(/Budget Life/);
+});
+
 for (const [label, data] of Object.entries(DATASETS)) {
   test.describe(`screens (${label})`, () => {
     test('first launch shows the welcome, then the budget', async ({ page, errors }) => {
