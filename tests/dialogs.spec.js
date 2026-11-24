@@ -8,7 +8,7 @@ const DIALOGS = {
   // The fixed build has no separate backup sheet (backup is in Settings).
   ...(UI_FIXES ? {} : { 'backup and restore': (page) => openDataSheet(page, 'export') }),
   'more tools sheet': async (page) => { await tab(page, 'MORE'); await moreSheetOpen(page); },
-  'privacy lock': async (page) => { await page.locator('button', { hasText: '🔓' }).click(); await page.getByText('Privacy Lock').waitFor(); },
+  'privacy lock': async (page) => { await page.locator('button', { hasText: '🔓' }).click(); await page.getByText(/^🔒 (Privacy Lock|PIN lock)$/).waitFor(); },
 };
 
 // Dialogs whose backdrop is see-through today. Each one flips to an unexpected
