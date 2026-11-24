@@ -1,0 +1,45 @@
+// What you enter is still there after the app is closed and opened again.
+const { test, expect, readStorage, openApp, settle, contains } = require('./fixtures');
+const { SAMPLE, BUDGET_KEYS, start, tab } = require('./app');
+
+test('income source and bill entered by hand survive a reload', async ({ page, errors }) => {
+  await start(page);
+  await tab(page, 'INCOME');
+  await page.getByPlaceholder('Label (e.g. Part-time, Tips)').fill('Warehouse job');
+  await page.getByPlaceholder('Estimated monthly take-home').fill('2400');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+  await tab(page, 'BILLS');
+  await page.getByText('+ Add a bill').click();
+  await page.getByPlaceholder('Bill name').fill('Rent');
+  await page.getByPlaceholder('0.00').fill('1100');
+  await page.getByPlaceholder('e.g. 15').fill('1');
+  await page.getByRole('button', { name: 'Add bill' }).click();
+  await settle(page);
+
+  await page.reload();
+  await openApp(page);
+  const saved = await readStorage(page);
+  expect(contains(saved.ft_finance_incomes, [{ label: 'Warehouse job', amount: 2400 }])).toBe(true);
+  expect(contains(saved.ft_finance_bills, [{ name: 'Rent', amount: 1100, dueDay: 1 }])).toBe(true);
+
+  await tab(page, 'INCOME');
+  await expect(page.locator('input[value="Warehouse job"]')).toBeVisible();
+  await tab(page, 'BILLS');
+  await expect(page.getByText('Rent').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('saved budget is unchanged after opening every screen and reloading', async ({ page, errors }) => {
+  await start(page, SAMPLE);
+  for (const name of ['INCOME', 'BILLS', 'GRAPHS', 'HOME']) await tab(page, name);
+  await settle(page);
+  await page.reload();
+  await openApp(page);
+  const saved = await readStorage(page, BUDGET_KEYS);
+  for (const key of BUDGET_KEYS) {
+    expect(contains(saved[key], SAMPLE[key]), `${key} changed: ${JSON.stringify(saved[key])}`).toBe(true);
+  }
+  await expect(page.getByText(/\$2,750|2,750/).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
