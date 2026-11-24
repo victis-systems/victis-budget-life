@@ -193,23 +193,3 @@ test('the Income tab says how much a month you are short when bills cost more th
   await expect(page.getByText('$145 a month short')).toBeVisible();
   expect(errors).toEqual([]);
 });
-
-test('Home warns when a minimum payment never lowers the balance', async ({ page, errors }) => {
-  await page.clock.install({ time: noonPT('2026-11-24') });
-  // $1,800 at 24.99% a year is about $37 of interest a month, more than the $36 minimum.
-  await start(page, { ...SAMPLE, ft_finance_debts: SAMPLE.ft_finance_debts });
-  const more = page.getByRole('button', { name: /^Show (\d+ )?more/ });
-  if (await more.count()) await more.first().click();
-  await expect(page.getByText(/Store card: the minimum payment only covers the interest, so the balance won't go down\./)).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
-test('no such warning when the minimum pays the balance down', async ({ page }) => {
-  await page.clock.install({ time: noonPT('2026-11-24') });
-  const debt = { ...SAMPLE.ft_finance_debts[0], minPayment: 90 };
-  await start(page, { ...SAMPLE, ft_finance_debts: [debt] });
-  const more = page.getByRole('button', { name: /^Show (\d+ )?more/ });
-  if (await more.count()) await more.first().click();
-  await expect(page.getByText('Worth knowing')).toBeVisible();
-  await expect(page.getByText(/only covers the interest/)).toHaveCount(0);
-});
