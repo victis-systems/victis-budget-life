@@ -13,7 +13,7 @@ async function setPin(page, pin) {
   await typePin(page, pin);
   await expect(page.getByText('Confirm your PIN')).toBeVisible();
   await typePin(page, pin);
-  await expect(page.getByText('Income', { exact: true })).toBeVisible();
+  await expect(page.getByText('Income', { exact: true }).first()).toBeVisible();
   await settle(page);
 }
 

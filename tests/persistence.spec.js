@@ -1,12 +1,12 @@
 // What you enter is still there after the app is closed and opened again.
 const { test, expect, readStorage, openApp, settle, contains } = require('./fixtures');
-const { SAMPLE, BUDGET_KEYS, start, tab } = require('./app');
+const { UI_FIXES, SAMPLE, BUDGET_KEYS, start, tab } = require('./app');
 
 test('income source and bill entered by hand survive a reload', async ({ page, errors }) => {
   await start(page);
   await tab(page, 'INCOME');
-  await page.getByPlaceholder('Label (e.g. Part-time, Tips)').fill('Warehouse job');
-  await page.getByPlaceholder('Estimated monthly take-home').fill('2400');
+  await page.getByPlaceholder(UI_FIXES ? 'Name (for example Part-time job or Tips)' : 'Label (e.g. Part-time, Tips)').fill('Warehouse job');
+  await page.getByPlaceholder(UI_FIXES ? 'About how much a month' : 'Estimated monthly take-home').fill('2400');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
   await tab(page, 'BILLS');

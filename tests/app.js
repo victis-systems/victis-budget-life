@@ -1,5 +1,16 @@
 // Budget Life specifics: how to open it, how to move around, and sample data.
+const fs = require('fs');
+const path = require('path');
 const { openApp, seedStorage } = require('./fixtures');
+
+// The UI review fixes (PR "Budget Life: UI review fixes, full-app PIN lock, date
+// and backup bugs") rebuild much of the app: one header with lock and settings
+// buttons, a Settings sheet that only covers this app, a one-file JSON backup,
+// local-time months and a PIN that locks the whole app. The tests run against
+// either build of index.html: UI_FIXES says which one this is. Helpers follow it,
+// known-bug notes are test.fail(!UI_FIXES, ...), and fixes.spec.js covers what the
+// fixed build adds (it is skipped on the old build).
+const UI_FIXES = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').includes('Saved only on this phone');
 
 // Storage keys that hold the user's budget. These are what a backup must keep.
 const BUDGET_KEYS = [
@@ -48,14 +59,15 @@ async function start(page, data = {}) {
 async function tab(page, name) {
   // dispatchEvent rather than click(): on some screens the page is wider than
   // the phone (see layout.spec.js) and Playwright's scroll-into-view never settles.
-  await page.locator('button').filter({ hasText: new RegExp(`^[^A-Za-z]*${name}$`) }).first().dispatchEvent('click');
+  await page.locator('button').filter({ hasText: new RegExp(`^[^A-Za-z]*${name}$`, 'i') }).first().dispatchEvent('click');
   await page.waitForTimeout(250);
 }
 
 /** Open the profile and settings sheet (the first gear in the header). */
 async function openSettings(page) {
   await page.locator('button', { hasText: '⚙' }).first().click();
-  await page.getByText('Your Profile').waitFor();
+  if (UI_FIXES) await page.getByRole('button', { name: 'Save a backup' }).waitFor();
+  else await page.getByText('Your Profile').waitFor();
 }
 
 /** Open the Data sheet from settings (backup, restore and CSV files). */
@@ -66,4 +78,13 @@ async function openDataSheet(page, which = 'export') {
   await page.getByText(which === 'import' ? /Import from ZIP/ : /Backup as ZIP/).first().waitFor();
 }
 
-module.exports = { BUDGET_KEYS, SAMPLE, RAW, start, tab, openSettings, openDataSheet };
+/** The tools listed in the More sheet. */
+const MORE_TOOLS = UI_FIXES ? ['Credit & Interest', 'Gig Library', 'Need cash fast?'] : ['Credit & Interest', 'Gig Library', 'Savings'];
+
+/** Wait for the More sheet to be open. */
+async function moreSheetOpen(page) {
+  if (UI_FIXES) await page.getByRole('button', { name: /Need cash fast\?/ }).waitFor();
+  else await page.getByText('MORE TOOLS').waitFor();
+}
+
+module.exports = { MORE_TOOLS, moreSheetOpen, UI_FIXES, BUDGET_KEYS, SAMPLE, RAW, start, tab, openSettings, openDataSheet };

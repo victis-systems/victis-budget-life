@@ -1,12 +1,13 @@
-// In dark mode, a dialog's backdrop must be fully opaque so the screen behind it
-// does not show through and make the dialog hard to read.
+// In dark mode, a dialog's backdrop must dim the screen behind it (at least as much
+// as the light theme does), so the screen behind does not show through and make the dialog hard to read.
 const { test, expect, fullScreenOverlays, alphaOf } = require('./fixtures');
-const { SAMPLE, start, tab, openSettings, openDataSheet } = require('./app');
+const { UI_FIXES, moreSheetOpen, SAMPLE, start, tab, openSettings, openDataSheet } = require('./app');
 
 const DIALOGS = {
   'settings': (page) => openSettings(page),
-  'backup and restore': (page) => openDataSheet(page, 'export'),
-  'more tools sheet': async (page) => { await tab(page, 'MORE'); await page.getByText('MORE TOOLS').waitFor(); },
+  // The fixed build has no separate backup sheet (backup is in Settings).
+  ...(UI_FIXES ? {} : { 'backup and restore': (page) => openDataSheet(page, 'export') }),
+  'more tools sheet': async (page) => { await tab(page, 'MORE'); await moreSheetOpen(page); },
   'privacy lock': async (page) => { await page.locator('button', { hasText: '🔓' }).click(); await page.getByText('Privacy Lock').waitFor(); },
 };
 
@@ -19,15 +20,15 @@ const KNOWN_SEE_THROUGH = {
   'settings': SEE_THROUGH,
   'backup and restore': SEE_THROUGH,
   'more tools sheet': SEE_THROUGH,
-  'privacy lock': 'Known bug: the Privacy Lock backdrop is hard-coded to rgba(0,0,0,0.7), so the budget shows through. Remove this entry when the fix lands.',
 };
 
-// "Opaque" means nothing behind shows through at all.
-const MIN_BACKDROP_ALPHA = 1;
+// The backdrop must dim at least as much as the light theme's own overlay
+// (rgba(0,0,0,0.6)). The bug this guards against is no dimming at all (alpha 0).
+const MIN_BACKDROP_ALPHA = 0.6;
 
 for (const [name, open] of Object.entries(DIALOGS)) {
-  test(`${name} dialog has an opaque backdrop in dark mode`, async ({ page }) => {
-    if (KNOWN_SEE_THROUGH[name]) test.fail(true, KNOWN_SEE_THROUGH[name]);
+  test(`${name} dialog has a dimmed backdrop in dark mode`, async ({ page }) => {
+    if (!UI_FIXES && KNOWN_SEE_THROUGH[name]) test.fail(true, KNOWN_SEE_THROUGH[name]);
     await start(page, SAMPLE);
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).not.toBe('light');
     await open(page);

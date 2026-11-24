@@ -1,6 +1,6 @@
 // Nothing on a screen should be wider than the phone, so the page never scrolls sideways.
 const { test, expect } = require('./fixtures');
-const { SAMPLE, start, tab } = require('./app');
+const { UI_FIXES, SAMPLE, start, tab } = require('./app');
 
 async function sidewaysOverflow(page) {
   return page.evaluate(() => {
@@ -19,7 +19,7 @@ for (const [label, data] of Object.entries({ empty: {}, 'sample data': SAMPLE })
     test(`no sideways scroll on ${name} (${label})`, async ({ page }) => {
       // Found by this suite on 2026-11-24: with two income sources saved, each
       // income row (label, $ and amount boxes and the ✕) is wider than a 390px phone.
-      test.fail(name === 'INCOME' && label === 'sample data', 'Known bug: Income rows overflow the phone width once income sources exist.');
+      test.fail(!UI_FIXES && name === 'INCOME' && label === 'sample data', 'Known bug: Income rows overflow the phone width once income sources exist.');
       await start(page, data);
       await tab(page, name);
       await page.waitForTimeout(300);
