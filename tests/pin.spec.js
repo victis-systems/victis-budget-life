@@ -47,7 +47,7 @@ test('after the lock kicks in, the budget is hidden until the right PIN', async 
   await expect(page.getByText(/2,750/)).toHaveCount(0);
 
   // Clear whatever the wrong attempt left, then enter the right PIN.
-  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '⌫' }).click().catch(() => {});
+  for (let i = 0; i < 4; i++) await page.locator('button', { hasText: '⌫' }).click({ timeout: 2000 }).catch(() => {});
   await typePin(page, '2580');
   await expect(page.getByText(/2,750/).first()).toBeVisible();
   expect(errors).toEqual([]);

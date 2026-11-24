@@ -13,7 +13,7 @@ test('income source and bill entered by hand survive a reload', async ({ page, e
   await page.getByText('+ Add a bill').click();
   await page.getByPlaceholder('Bill name').fill('Rent');
   await page.getByPlaceholder('0.00').fill('1100');
-  await page.getByPlaceholder('e.g. 15').fill('1');
+  await page.getByPlaceholder(/^(e\.g\.|For example) 15$/).fill('1');
   await page.getByRole('button', { name: 'Add bill' }).click();
   await settle(page);
 
@@ -49,10 +49,10 @@ test('debt and savings goal entered by hand survive a reload', async ({ page, er
   await tab(page, 'BILLS');
   await page.getByRole('button', { name: '💳 Debts' }).click();
   await page.getByText('+ Add a debt').click();
-  await page.getByPlaceholder('Debt name (e.g. Visa, Car loan)').fill('Store card');
+  await page.getByPlaceholder(/^Debt name/).fill('Store card');
   await page.getByPlaceholder('0.00').fill('1800');
-  await page.getByPlaceholder('e.g. 24.99').fill('24.99');
-  await page.getByPlaceholder('e.g. 5000').fill('3000');
+  await page.getByPlaceholder(/^(e\.g\.|For example) 24\.99$/).fill('24.99');
+  await page.getByPlaceholder(/^(e\.g\.|For example) 5000$/).fill('3000');
   await page.getByRole('button', { name: 'Add debt' }).click();
 
   await page.getByRole('button', { name: '🏦 Savings' }).click();
