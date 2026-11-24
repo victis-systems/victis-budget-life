@@ -29,6 +29,7 @@ npx playwright test
 | `timezone.spec.js` | Something done at 8:30 PM Pacific on Nov 30 lands on Nov 30 and November, not on December 1 (UTC) |
 | `dialogs.spec.js` | Dialogs in dark mode have an opaque backdrop |
 | `layout.spec.js` | No screen is wider than the phone |
+| `pin.spec.js` | The privacy PIN is stored only as a hash and hides the budget until the right PIN is entered |
 
 `app.js` holds the sample data and the small helpers for moving around the app.
 `fixtures.js` holds the shared setup (network block, error collection, storage helpers).

@@ -43,3 +43,35 @@ test('saved budget is unchanged after opening every screen and reloading', async
   await expect(page.getByText(/\$2,750|2,750/).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('debt and savings goal entered by hand survive a reload', async ({ page, errors }) => {
+  await start(page);
+  await tab(page, 'BILLS');
+  await page.getByRole('button', { name: '💳 Debts' }).click();
+  await page.getByText('+ Add a debt').click();
+  await page.getByPlaceholder('Debt name (e.g. Visa, Car loan)').fill('Store card');
+  await page.getByPlaceholder('0.00').fill('1800');
+  await page.getByPlaceholder('e.g. 24.99').fill('24.99');
+  await page.getByPlaceholder('e.g. 5000').fill('3000');
+  await page.getByRole('button', { name: 'Add debt' }).click();
+
+  await page.getByRole('button', { name: '🏦 Savings' }).click();
+  await page.getByText('+ Add a savings goal').click();
+  await page.getByPlaceholder(/What are you saving for/).fill('Emergency fund');
+  await page.getByPlaceholder('Target amount ($)').fill('1000');
+  await page.getByRole('button', { name: 'Add goal' }).click();
+  await settle(page);
+
+  await page.reload();
+  await openApp(page);
+  const saved = await readStorage(page);
+  expect(contains(saved.ft_finance_debts, [{ name: 'Store card', balance: 1800, apr: 24.99, limit: 3000 }]), JSON.stringify(saved.ft_finance_debts)).toBe(true);
+  expect(contains(saved.ft_finance_savings_goals, [{ name: 'Emergency fund', target: 1000 }]), JSON.stringify(saved.ft_finance_savings_goals)).toBe(true);
+
+  await tab(page, 'BILLS');
+  await page.getByRole('button', { name: '💳 Debts' }).click();
+  await expect(page.getByText('Store card').first()).toBeVisible();
+  await page.getByRole('button', { name: '🏦 Savings' }).click();
+  await expect(page.getByText('Emergency fund').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
