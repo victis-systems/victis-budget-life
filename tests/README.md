@@ -27,12 +27,21 @@ npx playwright test
 | `persistence.spec.js` | What you enter is still there after a reload |
 | `backup.spec.js` | Backup, then restore on an empty app, brings everything back, and a second restore adds no duplicates |
 | `timezone.spec.js` | Something done at 8:30 PM Pacific on Nov 30 lands on Nov 30 and November, not on December 1 (UTC) |
-| `dialogs.spec.js` | Dialogs in dark mode have an opaque backdrop |
+| `dialogs.spec.js` | Dialogs in dark mode dim the screen behind them (backdrop at least 60% opaque) |
 | `layout.spec.js` | No screen is wider than the phone |
 | `pin.spec.js` | The privacy PIN is stored only as a hash and hides the budget until the right PIN is entered |
+| `fixes.spec.js` | What the UI review fixes add: month-end and 31-day months, the savings-habit break, overdue and next-bill wording, weekly pay logged once a week, the PIN on every open and after 5 wrong tries, and restore refusing bad files. Runs on the fixed build only |
 
 `app.js` holds the sample data and the small helpers for moving around the app.
 `fixtures.js` holds the shared setup (network block, error collection, storage helpers).
+
+## Two builds of the app
+
+The UI review fixes change some screens (welcome, Settings, button wording). `app.js`
+reads `index.html` and sets `UI_FIXES` when it finds the fixed build, and the helpers
+follow whichever build is there. So the suite passes on today's `main` and on the
+build with the fixes, and the known-bug tests below turn into ordinary tests when
+the fixes merge.
 
 ## Known bugs
 
