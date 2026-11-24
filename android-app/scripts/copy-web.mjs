@@ -20,10 +20,9 @@ const files = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "i
 const optional = ["foods.json"];
 
 // Every cdnjs library the page can load, and where its copy comes from.
-const vendored = {
-  "jszip/3.10.1/jszip.min.js": "node_modules/jszip/dist/jszip.min.js",
-  "xlsx/0.18.5/xlsx.full.min.js": "node_modules/xlsx/dist/xlsx.full.min.js",
-};
+// Budget Life's page loads none (backups are JSON, the export is CSV), so
+// this is empty; the check below still stops the build if one appears.
+const vendored = {};
 
 function fail(msg) {
   console.error("copy-web: " + msg);

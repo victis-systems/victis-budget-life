@@ -6,10 +6,7 @@
       No internet. Everything the app shows is inside the app, and links
       (videos, the donation page) open in the phone's own browser. The
       INTERNET line below strips it if a library ever tries to add it back.
-
-      The only permission is biometric unlock for the PIN lock (added by
-      androidx.biometric). It's granted at install with no prompt, and the
-      app only learns pass or fail.
+      The app asks for no other permissions.
     -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 

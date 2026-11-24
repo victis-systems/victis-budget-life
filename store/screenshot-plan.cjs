@@ -73,6 +73,6 @@ module.exports = {
     { name: "debts", steps: [{ click: "Debts", wait: 1800 }, { top: true }] },
     { name: "savings", steps: [{ click: "Savings", nth: "last", wait: 1800 }, { top: true }] },
     { name: "graphs", steps: [{ click: "Graphs", nth: "last", wait: 2500 }, { top: true }] },
-    { name: "lock", steps: [{ click: "Home", nth: "last", wait: 1500 }, { top: true }, { eval: "document.querySelector('[title=\"Privacy lock\"]').click()", wait: 2000 }] }
+    { name: "lock", steps: [{ click: "Home", nth: "last", wait: 1500 }, { top: true }, { eval: "document.querySelector('[title=\"PIN lock\"]').click()", wait: 2000 }] }
   ]
 };

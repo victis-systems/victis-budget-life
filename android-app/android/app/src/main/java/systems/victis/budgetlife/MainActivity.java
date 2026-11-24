@@ -11,7 +11,6 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Plugins must be registered before the bridge starts in super.onCreate.
         registerPlugin(SaveFilePlugin.class);
-        registerPlugin(BiometricPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Back button: give the page a chance to handle it first (it can listen for

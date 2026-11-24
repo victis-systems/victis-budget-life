@@ -7,7 +7,7 @@ The Android app lives in `android-app/`. It wraps the web app (`index.html` in t
 | App ID (package name) | `systems.victis.budgetlife` (permanent once the app is on Play) |
 | Target and compile SDK | Android 16 (API 36) |
 | Minimum Android version | 7.0 (API 24) |
-| Permissions | Fingerprint unlock only, no internet |
+| Permissions | None, not even internet |
 
 ## What you need
 
@@ -31,7 +31,7 @@ The APK is at `android-app/android/app/build/outputs/apk/debug/app-debug.apk`. I
 
 Run `npm run sync` again whenever `index.html` changes, so the app gets the new version.
 
-GitHub also checks every pull request (the "Android debug build" check). It builds a debug APK and an unsigned release bundle, checks the app asks for no permissions beyond fingerprint (listed in `android-app/allowed-permissions.txt`) and never internet, then opens the APK on an emulator to check the page loads and that Back sends the app to the background. The APK, a screenshot and the log are attached to that run under Artifacts.
+GitHub also checks every pull request (the "Android debug build" check). It builds a debug APK and an unsigned release bundle, checks the app asks for no permissions at all (any would have to be listed in `android-app/allowed-permissions.txt`, which doesn't exist here) and never internet, then opens the APK on an emulator to check the page loads and that Back sends the app to the background. The APK, a screenshot and the log are attached to that run under Artifacts.
 
 ## Store screenshots
 
@@ -67,20 +67,19 @@ Before each new upload, raise `versionCode` (by 1) and `versionName` in `android
 
 ## How the Android app differs from the website
 
-- **No internet at all.** JSZip and SheetJS, which the website loads from cdnjs, are copied into the app from `node_modules`. If `index.html` ever loads another cdnjs library, `npm run sync` stops and says which one to add.
+- **No internet at all.** The page loads nothing from outside: backups are a JSON file and the bills export is a CSV file, both made on the phone. If `index.html` ever loads a library from cdnjs, `npm run sync` stops and says so.
 - **Saving files.** Backups and exports open Android's "Save to" screen, so people choose where the file goes. Importing a backup uses Android's file picker.
 - **Links** (videos, the donation page) open in the phone's browser.
 - **Data** is kept in the app's private storage on the phone. Google cloud backup is turned off for the app, so nothing leaves the phone. A direct phone-to-phone transfer when setting up a new phone still carries it over. Data from the website does not move into the app on its own: use the app's backup export and import.
-- **Back button.** It goes back if there is somewhere to go back to, and otherwise sends the app to the background. The page can handle it first by listening for the `victisandroidback` event and calling `preventDefault()`.
+- **Back button.** It first asks the page's own `window.budgetLifeBack()` to close the top sheet or screen. If nothing is open, it goes back if there is somewhere to go back to, and otherwise sends the app to the background.
 - **Unsaved typing.** Android may close the app while it is in the background. Whatever the person had typed and not saved yet is kept on the phone when the app goes to the background and put back into the same box when the app opens again (password and PIN boxes excepted; a draft is dropped after six hours).
 - **TalkBack.** Buttons that show only a symbol (the gear, the bin, a cross, a plus, the microphone) get a spoken name such as "Settings", "Delete", "Close", "Add" or "Voice entry". Proper labels in `index.html` would be better; this covers the gap.
-- **Fingerprint unlock.** The PIN lock's fingerprint button uses Android's own fingerprint prompt (screen lock PIN works too), because the WebView has no passkeys. It needs the biometric permission, granted at install with no prompt, and the app only learns pass or fail.
 - The website's service worker (`sw.js`) is not used in the app.
 
 ## For the Play Console
 
 - **Data safety:** the app collects no data and shares none. Nothing leaves the phone, and the app has no internet permission.
-- **Permissions:** biometric only, for fingerprint unlock (`USE_BIOMETRIC`, plus `USE_FINGERPRINT` for Android 8.1 and older). No internet. (An APK tool also lists `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which is AndroidX's internal check that only this app can hold; it gives no access to anything.)
+- **Permissions:** none. No internet. (An APK tool lists `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which is AndroidX's internal check that only this app can hold; it gives no access to anything.)
 - **Ads:** none.
 - **Target API:** 36, which meets Play's current requirement.
 
