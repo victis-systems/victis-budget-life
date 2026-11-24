@@ -7,7 +7,7 @@ The Android app lives in `android-app/`. It wraps the web app (`index.html` in t
 | App ID (package name) | `systems.victis.budgetlife` (permanent once the app is on Play) |
 | Target and compile SDK | Android 16 (API 36) |
 | Minimum Android version | 7.0 (API 24) |
-| Permissions | None, not even internet |
+| Permissions | Fingerprint unlock only, no internet |
 
 ## What you need
 
@@ -24,6 +24,8 @@ npm run sync
 cd android
 ./gradlew assembleDebug
 ```
+
+On Windows, type `gradlew.bat` instead of `./gradlew` (here and below).
 
 The APK is at `android-app/android/app/build/outputs/apk/debug/app-debug.apk`. Install it with `adb install -r app-debug.apk`, or open `android-app/android` in Android Studio and press Run.
 
@@ -60,12 +62,13 @@ Before each new upload, raise `versionCode` (by 1) and `versionName` in `android
 - **Links** (videos, the donation page) open in the phone's browser.
 - **Data** is kept in the app's private storage on the phone. Google cloud backup is turned off for the app, so nothing leaves the phone. A direct phone-to-phone transfer when setting up a new phone still carries it over. Data from the website does not move into the app on its own: use the app's backup export and import.
 - **Back button.** It goes back if there is somewhere to go back to, and otherwise sends the app to the background. The page can handle it first by listening for the `victisandroidback` event and calling `preventDefault()`.
+- **Fingerprint unlock.** The PIN lock's fingerprint button uses Android's own fingerprint prompt (screen lock PIN works too), because the WebView has no passkeys. It needs the biometric permission, granted at install with no prompt, and the app only learns pass or fail.
 - The website's service worker (`sw.js`) is not used in the app.
 
 ## For the Play Console
 
 - **Data safety:** the app collects no data and shares none. Nothing leaves the phone, and the app has no internet permission.
-- **Permissions:** none. (The one entry an APK tool lists, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, is AndroidX's internal check that only this app can hold; it gives no access to anything.)
+- **Permissions:** biometric only, for fingerprint unlock (`USE_BIOMETRIC`, plus `USE_FINGERPRINT` for Android 8.1 and older). No internet. (An APK tool also lists `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which is AndroidX's internal check that only this app can hold; it gives no access to anything.)
 - **Ads:** none.
 - **Target API:** 36, which meets Play's current requirement.
 
