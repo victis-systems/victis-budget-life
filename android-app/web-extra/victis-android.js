@@ -43,18 +43,20 @@
 
   // ---- 2. Saving files -------------------------------------------------------
   var blobs = new Map();
-  var createURL = URL.createObjectURL.bind(URL);
-  var revokeURL = URL.revokeObjectURL.bind(URL);
-  URL.createObjectURL = function (obj) {
-    var url = createURL(obj);
-    if (obj instanceof Blob) blobs.set(url, obj);
-    return url;
-  };
-  URL.revokeObjectURL = function (url) {
-    // The page often revokes right after click(); keep the blob long enough
-    // for the save to finish.
-    setTimeout(function () { blobs.delete(url); revokeURL(url); }, 120000);
-  };
+  try {
+    var createURL = URL.createObjectURL.bind(URL);
+    var revokeURL = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = function (obj) {
+      var url = createURL(obj);
+      if (obj instanceof Blob) blobs.set(url, obj);
+      return url;
+    };
+    URL.revokeObjectURL = function (url) {
+      // The page often revokes right after click(); keep the blob long enough
+      // for the save to finish.
+      setTimeout(function () { blobs.delete(url); revokeURL(url); }, 120000);
+    };
+  } catch (e) { /* ignore */ }
 
   function plugin() {
     var cap = window.Capacitor;
@@ -138,17 +140,19 @@
     return href.indexOf("blob:") === 0 || href.indexOf("data:") === 0;
   }
 
-  var anchorClick = HTMLAnchorElement.prototype.click;
-  HTMLAnchorElement.prototype.click = function () {
-    if (isDownloadLink(this) && handleDownload(this)) return;
-    return anchorClick.apply(this, arguments);
-  };
-  document.addEventListener("click", function (ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
-    if (isDownloadLink(a) && handleDownload(a)) {
-      ev.preventDefault();
-    }
-  }, true);
+  try {
+    var anchorClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (isDownloadLink(this) && handleDownload(this)) return;
+      return anchorClick.apply(this, arguments);
+    };
+    document.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
+      if (isDownloadLink(a) && handleDownload(a)) {
+        ev.preventDefault();
+      }
+    }, true);
+  } catch (e) { /* ignore */ }
 
   // ---- 3. Keep the system bars outside the page -----------------------------
   // Capacitor lays the page edge to edge when the page asks for
