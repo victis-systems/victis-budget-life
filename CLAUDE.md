@@ -13,9 +13,7 @@ It is built from Victis Life's code and shows only the Budget tab (`window.VICTI
 
 ## Existing network calls
 
-This feature contacts an outside service today. Do not add to this list without the owner's explicit approval.
-
-- Spreadsheet and zip features download their libraries from `cdnjs.cloudflare.com` when used.
+None. Backups are a plain JSON file and the bills export is a CSV file, both made on the phone, so Budget Life loads no libraries from `cdnjs.cloudflare.com` and contacts no outside service. Do not add a network call without the owner's explicit approval.
 
 ## Removed code
 
