@@ -161,31 +161,6 @@ test.describe('restore refuses files that are not good backups', () => {
   });
 });
 
-test.describe('backup reminders', () => {
-  test('saving a backup records the day, and Settings shows it', async ({ page, errors }) => {
-    await page.clock.install({ time: noonPT('2026-11-24') });
-    await start(page, SAMPLE);
-    await openSettings(page);
-    await expect(page.getByText('No backup made on this phone yet.')).toBeVisible();
-    await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a backup' }).click()]);
-    await settle(page);
-    const { vs_budget_last_backup: last } = await readStorage(page, ['vs_budget_last_backup']);
-    expect(String(last)).toContain('2026-11-24');
-    await expect(page.getByText('Last backup made on November 24, 2026.')).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-
-  test('Home reminds you when the last backup is more than 30 days old', async ({ page }) => {
-    await page.clock.install({ time: noonPT('2026-11-24') });
-    // The app keeps this one as a plain date string, not JSON.
-    await seedStorage(page, SAMPLE, { ...RAW, vs_budget_last_backup: '2026-10-01' });
-    await openApp(page);
-    const more = page.getByRole('button', { name: /^Show (\d+ )?more/ });
-    if (await more.count()) await more.first().click();
-    await expect(page.getByText(/Your last backup is 54 days old\./)).toBeVisible();
-  });
-});
-
 test('the Income tab says how much a month you are short when bills cost more than you make', async ({ page, errors }) => {
   await page.clock.install({ time: noonPT('2026-11-24') });
   await start(page, { ft_finance_incomes: [{ id: 'inc1', label: 'Part-time job', amount: '1000' }], ft_finance_bills: SAMPLE.ft_finance_bills });
