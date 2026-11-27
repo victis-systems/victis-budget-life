@@ -48,6 +48,28 @@ jobs:
         working-directory: android-app/android
         run: ./gradlew --no-daemon bundleRelease
 
+      # Proves the release signing setup in app/build.gradle works, using a
+      # throwaway key made on the runner and thrown away with it. The real
+      # upload key is only ever made and kept on the owner's own PC.
+      - name: Sign the release bundle with a throwaway key
+        working-directory: android-app/android
+        run: |
+          T="$RUNNER_TEMP/throwaway-signing"
+          mkdir -p "$T"
+          PW="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$T/throwaway.jks" -storetype PKCS12 -alias upload \
+            -keyalg RSA -keysize 2048 -validity 1 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Throwaway CI key" -noprompt
+          printf 'storeFile=throwaway.jks\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$PW" "$PW" > "$T/keystore.properties"
+          VICTIS_KEYSTORE_PROPERTIES="$T/keystore.properties" ./gradlew --no-daemon bundleRelease
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify -verbose -certs "$AAB" > verify.txt
+          grep -q "jar verified" verify.txt || { cat verify.txt; echo "::error::The signed release bundle didn't verify."; exit 1; }
+          grep -q "CN=Throwaway CI key" verify.txt || { cat verify.txt; echo "::error::The release bundle isn't signed with the key from the settings file."; exit 1; }
+          if grep -q "CN=Android Debug" verify.txt; then echo "::error::The release bundle is signed with the debug key."; exit 1; fi
+          echo "Signed release bundle verified."
+          rm -rf "$T" "$AAB" verify.txt
+
       - name: Check permissions
         run: |
           APK=android-app/android/app/build/outputs/apk/debug/app-debug.apk

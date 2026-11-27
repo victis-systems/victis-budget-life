@@ -15,21 +15,38 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Release signing, only when android-app/android/keystore.properties exists
-    // on your own machine (git ignores it). See BUILD.md.
-    def keystorePropsFile = rootProject.file("keystore.properties")
+    // Release signing. The keystore and its passwords never go in git (see
+    // BUILD.md). The settings file is read from the path in the
+    // VICTIS_KEYSTORE_PROPERTIES environment variable when that is set, so it
+    // can live outside the repo next to the keystore; otherwise from
+    // android-app/android/keystore.properties, which git ignores.
+    def keystorePropsPath = System.getenv("VICTIS_KEYSTORE_PROPERTIES")
+    def keystorePropsFile = keystorePropsPath ? file(keystorePropsPath) : rootProject.file("keystore.properties")
+    if (keystorePropsPath && !keystorePropsFile.exists()) {
+        throw new GradleException("VICTIS_KEYSTORE_PROPERTIES points to ${keystorePropsFile}, which doesn't exist.")
+    }
     if (keystorePropsFile.exists()) {
         def keystoreProps = new Properties()
         keystorePropsFile.withInputStream { keystoreProps.load(it) }
+        def missing = ["storeFile", "storePassword", "keyAlias", "keyPassword"].findAll { !keystoreProps[it] }
+        if (missing) {
+            throw new GradleException("${keystorePropsFile} is missing: ${missing.join(', ')}")
+        }
+        def storeFilePath = keystorePropsFile.parentFile.toPath().resolve(keystoreProps["storeFile"].toString()).toFile()
+        if (!storeFilePath.exists()) {
+            throw new GradleException("The keystore named in ${keystorePropsFile} doesn't exist: ${storeFilePath}")
+        }
         signingConfigs {
             release {
-                storeFile file(keystoreProps["storeFile"])
+                storeFile storeFilePath
                 storePassword keystoreProps["storePassword"]
                 keyAlias keystoreProps["keyAlias"]
                 keyPassword keystoreProps["keyPassword"]
             }
         }
         buildTypes.release.signingConfig signingConfigs.release
+    } else {
+        logger.warn("No keystore settings found, so the release build is unsigned and Play won't take it. See BUILD.md.")
     }
     buildTypes {
         release {
