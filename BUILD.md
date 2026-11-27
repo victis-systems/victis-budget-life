@@ -43,27 +43,34 @@ GitHub also checks every pull request (the "Android debug build" check). It buil
 
 ## Build a signed release for Google Play
 
-Signing is yours to do. Never commit the keystore or its passwords: `*.jks`, `*.keystore` and `keystore.properties` are already ignored by git.
+Signing is yours to do, on your own PC. Never commit the keystore or its passwords: `*.jks`, `*.keystore` and `keystore.properties` are already ignored by git, and the keystore is best kept outside the repo folder altogether.
 
-1. Make an upload key once, and keep it somewhere safe outside the repo:
+Use Play App Signing (Play's default for new apps): Google holds the real app signing key, and the key you make here is only the upload key. It proves an upload came from you, and Google can reset it if it's ever lost or leaked. The same upload key can sign all three Life apps.
+
+1. Make the upload key once, in a folder outside the repo:
    ```
-   keytool -genkeypair -v -keystore ~/victis-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+   keytool -genkeypair -v -keystore victis-upload.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000
    ```
-   On Windows, use `-keystore %USERPROFILE%\victis-upload.jks` instead. The same upload key can sign all three Life apps.
-   Google Play App Signing holds the real app signing key. This upload key only proves the upload came from you, and Google can reset it if it's lost.
-2. Build the bundle, either way:
-   - **Android Studio:** open `android-app/android`, then **Build > Generate Signed App Bundle or APK > Android App Bundle**, pick your keystore, and choose **release**.
-   - **Command line:** create `android-app/android/keystore.properties` (git ignores it) with these four lines, then run `npm run sync` in `android-app` and `./gradlew bundleRelease` in `android-app/android`:
-     ```
-     storeFile=/full/path/to/victis-upload.jks
-     storePassword=...
-     keyAlias=upload
-     keyPassword=...
-     ```
-     On Windows, write `storeFile` with forward slashes, for example `C:/Users/you/victis-upload.jks`, and run `gradlew.bat bundleRelease`.
-3. Upload the `.aab` file to the Play Console. Android Studio puts it in `android-app/android/app/release/`; the command line puts it in `android-app/android/app/build/outputs/bundle/release/`.
+   Use one password for both the keystore and the key. A PKCS12 keystore only keeps one, so a different key password won't work.
+2. In the same folder, make `keystore.properties` with these four lines:
+   ```
+   storeFile=victis-upload.jks
+   storePassword=...
+   keyAlias=upload
+   keyPassword=...
+   ```
+   `storeFile` can be a full path or a name next to `keystore.properties`. On Windows, write a full path with forward slashes, for example `C:/Users/you/Keys/victis-upload.jks`.
+3. Tell the build where it is by setting `VICTIS_KEYSTORE_PROPERTIES` to the full path of that `keystore.properties`. (Or put `keystore.properties` in `android-app/android/`, which git ignores.) The build stops with a plain message if the file, a line in it, or the keystore is missing.
+4. Build the bundle: run `npm ci` and `npm run sync` in `android-app`, then `./gradlew bundleRelease` (Windows: `gradlew.bat bundleRelease`) in `android-app/android`. Check it with `jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab`: it should say "jar verified" and show your key's name, not "Android Debug".
+5. Upload `android-app/android/app/build/outputs/bundle/release/app-release.aab` to the Play Console.
+
+Back up `victis-upload.jks` and `keystore.properties` together, somewhere off the PC (an encrypted USB stick, for example). Losing them isn't fatal with Play App Signing, but resetting the upload key takes a request to Google and a few days.
+
+If no keystore settings are found, `bundleRelease` still builds, but unsigned, and Gradle prints a warning. Play won't take an unsigned bundle.
 
 Before each new upload, raise `versionCode` (by 1) and `versionName` in `android-app/android/app/build.gradle`. Play rejects a bundle whose `versionCode` it has already seen.
+
+GitHub's "Android debug build" check also signs the release bundle with a throwaway key it makes and deletes on the spot, and checks the signature, so a break in the signing setup shows up there before you build. It never sees your key.
 
 ## How the Android app differs from the website
 
