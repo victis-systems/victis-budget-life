@@ -10,7 +10,8 @@ preview_urls = false
 send_metrics = false
 
 routes = [
-  { pattern = "budget-life.victis.systems", custom_domain = true }
+  { pattern = "budget-life.victis.systems", custom_domain = true },
+  { pattern = "budget.victis.systems", custom_domain = true }
 ]
 
 [build]
