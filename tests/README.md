@@ -31,6 +31,7 @@ npx playwright test
 | `layout.spec.js` | No screen is wider than the phone |
 | `pin.spec.js` | The privacy PIN is stored only as a hash and hides the budget until the right PIN is entered |
 | `fixes.spec.js` | What the UI review fixes add: month-end and 31-day months, the savings-habit break, overdue and next-bill wording, weekly pay logged once a week, the PIN on every open and after 5 wrong tries, restore refusing bad files, the last-backup date and the 30-day backup reminder, and the Income tab's "a month short" line. Runs on the fixed build only |
+| `break-fix.spec.js` | Breaks found by attacking the app on purpose: damaged saved data, backups that would crash or wipe the app, a restore that fails halfway, the PIN wait surviving a reopen, Graphs reordering debts, taking money out of a savings goal, accents and emoji in the bills spreadsheet, and two tabs open at once. Runs on the fixed build only |
 
 `app.js` holds the sample data and the small helpers for moving around the app.
 `fixtures.js` holds the shared setup (network block, error collection, storage helpers).
