@@ -574,35 +574,17 @@ function victisSaveFailed(key) {
     }, 9e3);
   } catch (e) {}
 }
-// Saved data that isn't the shape the screen expects (a list that is null, a
-// list holding null) would crash every open, so it falls back to the empty value.
-function victisStoredShape(v, initial) {
-  if (Array.isArray(initial))
-    return Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : initial;
-  if (initial && typeof initial === "object")
-    return v && typeof v === "object" && !Array.isArray(v) ? v : initial;
-  return v;
-}
 function useStorage(key, initial) {
   const [val, setVal] = useState(initial);
   const keyRef = React.useRef(key);
   keyRef.current = key;
   useEffect(() => {
-    const load = async (fromOtherTab) => {
+    (async () => {
       try {
         const r = await window.storage.get(key);
-        if (r) setVal(victisStoredShape(JSON.parse(r.value), initial));
-        else if (fromOtherTab) setVal(initial);
+        if (r) setVal(JSON.parse(r.value));
       } catch {}
-    };
-    load(false);
-    // Budget Life open in a second tab saved a change: pick it up, so this tab
-    // doesn't write its older copy over it.
-    const onStorage = (e) => {
-      if (e.key === key || e.key === null) load(true);
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    })();
   }, [key]);
   const save = useCallback(async (v) => {
     setVal((prev) => {
@@ -1659,8 +1641,8 @@ function FinanceHomeTab({
                 {
                   onClick: () => {
                     const el = document.getElementById("sv_" + g.id);
-                    const v = parseFloat(el?.value || "0");
-                    if (!v || !isFinite(v)) return;
+                    const v = Math.abs(parseFloat(el?.value || "0"));
+                    if (!v || isNaN(v)) return;
                     setSavingsGoals((prev) =>
                       prev.map((x) =>
                         x.id === g.id
@@ -3769,8 +3751,8 @@ function FinanceBillsTab({
                 {
                   onClick: () => {
                     const el = document.getElementById("sg_" + g.id);
-                    const v = parseFloat(el?.value || "0");
-                    if (!v || !isFinite(v)) return;
+                    const v = Math.abs(parseFloat(el?.value || "0"));
+                    if (!v || isNaN(v)) return;
                     setSavingsGoals((prev) =>
                       prev.map((x) =>
                         x.id === g.id
@@ -4677,7 +4659,7 @@ function FinanceGraphsTab({
               React.createElement(
                 FinanceCard,
                 null,
-                [...(debts || [])]
+                (debts || [])
                   .sort((a, b) => parseFloat(b.apr || 0) - parseFloat(a.apr || 0))
                   .map((d) => {
                     const col = debtColor(d);
@@ -7128,32 +7110,8 @@ function FinanceApp({
     } catch {}
     return localStorage.getItem(LOCK_SET_KEY) === "1" ? "locked" : "none";
   });
-  // Wrong tries and the wait after five are kept on the phone, so closing and
-  // reopening the app doesn't give five more tries straight away.
-  const FAILS_KEY = "vs_budget_pin_fails";
-  const WAIT_KEY = "vs_budget_pin_wait_until";
-  const [pinFails, setPinFails] = useState(() => {
-    try {
-      return parseInt(localStorage.getItem(FAILS_KEY)) || 0;
-    } catch {
-      return 0;
-    }
-  });
-  const [pinWaitUntil, setPinWaitUntil] = useState(() => {
-    try {
-      const t = parseInt(localStorage.getItem(WAIT_KEY)) || 0;
-      // Never longer than 30 seconds from now, even if the phone's clock was moved.
-      return t > Date.now() ? Math.min(t, Date.now() + 3e4) : 0;
-    } catch {
-      return 0;
-    }
-  });
-  const forgetPinFails = () => {
-    try {
-      localStorage.removeItem(FAILS_KEY);
-      localStorage.removeItem(WAIT_KEY);
-    } catch {}
-  };
+  const [pinFails, setPinFails] = useState(0);
+  const [pinWaitUntil, setPinWaitUntil] = useState(0);
   const [, setPinTick] = useState(0);
   const hiddenAtRef = React.useRef(0);
   useEffect(() => {
@@ -7186,9 +7144,7 @@ function FinanceApp({
   const [pinSetup, setPinSetup] = useState(false);
   const [pinSetupStep, setPinSetupStep] = useState(1);
   const [pinSetupFirst, setPinSetupFirst] = useState("");
-  const [pinError, setPinError] = useState(() =>
-    pinWaitUntil ? "Too many wrong tries. Wait 30 seconds, then try again." : "",
-  );
+  const [pinError, setPinError] = useState("");
   const [showLockSettings, setShowLockSettings] = useState(false);
   const [pinAction, setPinAction] = useState(null);
   const askCurrentPin = (action) => {
@@ -7199,7 +7155,6 @@ function FinanceApp({
   };
   const unlock = () => {
     setPinFails(0);
-    forgetPinFails();
     setLockState("unlocked");
     setPinInput("");
     setPinError("");
@@ -7212,7 +7167,6 @@ function FinanceApp({
         const action = pinAction;
         setPinAction(null);
         setPinFails(0);
-        forgetPinFails();
         setPinInput("");
         setPinError("");
         if (action === "remove") clearPin();
@@ -7228,15 +7182,8 @@ function FinanceApp({
       const fails = pinFails + 1;
       setPinFails(fails);
       setPinInput("");
-      try {
-        localStorage.setItem(FAILS_KEY, String(fails));
-      } catch {}
       if (fails % 5 === 0) {
-        const until = Date.now() + 3e4;
-        setPinWaitUntil(until);
-        try {
-          localStorage.setItem(WAIT_KEY, String(until));
-        } catch {}
+        setPinWaitUntil(Date.now() + 3e4);
         setPinError("Too many wrong tries. Wait 30 seconds, then try again.");
       } else setPinError("That PIN isn't right. Try again.");
     }
@@ -7274,7 +7221,6 @@ function FinanceApp({
     }
   };
   const clearPin = () => {
-    forgetPinFails();
     localStorage.removeItem(LOCK_KEY);
     localStorage.removeItem(LOCK_SET_KEY);
     localStorage.removeItem(UNLOCK_KEY);
@@ -8538,27 +8484,13 @@ function BudgetSettings({
           "ft_finance_expenses",
         ];
         const MAPS = ["ft_finance_log", "ft_finance_floor_log", "ft_finance_kids"];
-        // Names, amounts and dates are plain values. Anything else in their place
-        // would crash the screen on every open once restored.
-        const plain = (x) => x === null || ["string", "number", "boolean"].includes(typeof x);
-        const plainObject = (o) => !!o && typeof o === "object" && !Array.isArray(o);
-        const badItem = (x) =>
-          !plainObject(x) ||
-          Object.keys(x).some((f) =>
-            f === "amounts"
-              ? !plainObject(x[f]) || !Object.values(x[f]).every(plain)
-              : !plain(x[f]),
-          );
-        const badShape =
-          Array.isArray(parsed.data) ||
-          Object.keys(parsed.data).some((k) => {
-            const v = parsed.data[k];
-            if (LISTS.includes(k)) return !Array.isArray(v) || v.some(badItem);
-            if (k === "ft_finance_kids") return !plainObject(v);
-            if (MAPS.includes(k)) return !plainObject(v) || !Object.values(v).every(plain);
-            if (k === "ft_finance_income") return !plain(v);
-            return false;
-          });
+        const badShape = Object.keys(parsed.data).some((k) => {
+          const v = parsed.data[k];
+          if (LISTS.includes(k))
+            return !Array.isArray(v) || v.some((x) => !x || typeof x !== "object");
+          if (MAPS.includes(k)) return !v || typeof v !== "object" || Array.isArray(v);
+          return false;
+        });
         if (badShape) {
           setStatus({ ok: false, msg: "That backup looks damaged, so nothing was changed." });
           return;
@@ -8567,32 +8499,10 @@ function BudgetSettings({
           !window.confirm("Restoring replaces what's in Budget Life now with the backup. Continue?")
         )
           return;
-        // Keep what's there now, so a save that fails halfway can't leave half the
-        // old budget and half the backup.
-        const before = {};
         for (const k of BUDGET_BACKUP_KEYS) {
-          const r = await window.storage.get(k);
-          before[k] = r && r.value != null ? r.value : null;
-        }
-        let failed = false;
-        for (const k of BUDGET_BACKUP_KEYS) {
-          if (Object.prototype.hasOwnProperty.call(parsed.data, k)) {
-            if (!(await window.storage.set(k, JSON.stringify(parsed.data[k])))) {
-              failed = true;
-              break;
-            }
-          } else await window.storage.delete(k);
-        }
-        if (failed) {
-          for (const k of BUDGET_BACKUP_KEYS) {
-            if (before[k] != null) await window.storage.set(k, before[k]);
-            else await window.storage.delete(k);
-          }
-          setStatus({
-            ok: false,
-            msg: "The backup couldn't be saved on this phone, so nothing was changed. Free up some space on your phone, then try again.",
-          });
-          return;
+          if (Object.prototype.hasOwnProperty.call(parsed.data, k))
+            await window.storage.set(k, JSON.stringify(parsed.data[k]));
+          else await window.storage.delete(k);
         }
         setStatus({ ok: true, msg: "Backup restored. Reloading..." });
         setTimeout(() => window.location.reload(), 600);
@@ -8749,9 +8659,7 @@ function BudgetSettings({
               try {
                 budgetDownload(
                   "budget-life-bills-" + localToday() + ".csv",
-                  // The byte-order mark tells Excel the file is UTF-8, so names
-                  // like "Café" or an emoji don't come out garbled.
-                  "\uFEFF" + budgetBillsCSV(bills, financeLog),
+                  budgetBillsCSV(bills, financeLog),
                   "text/csv",
                 );
                 setStatus({ ok: true, msg: "Bills spreadsheet saved as a file." });
