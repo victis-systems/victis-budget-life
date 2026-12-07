@@ -7087,6 +7087,34 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
     ),
   );
 }
+// The small "Created by Victis Systems" line at the bottom of Home. A plain
+// link: the phone's browser opens it (Capacitor hands any outside address to
+// the browser), so the app itself needs no internet for it.
+function victisCreatedBy() {
+  return React.createElement(
+    "div",
+    {
+      className: "victis-created-by",
+      // Home already ends with 80px of space, so no more is added above.
+      style: { textAlign: "center", padding: "0 16px 4px", fontSize: 12, lineHeight: 1.5 },
+    },
+    React.createElement(
+      "a",
+      {
+        href: "https://victis.systems",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        style: {
+          color: "var(--c-muted)",
+          textDecoration: "underline",
+          display: "inline-block",
+          padding: "6px 4px",
+        },
+      },
+      "Created by Victis Systems",
+    ),
+  );
+}
 function FinanceApp({
   bills: bills,
   setBills: setBills,
@@ -7979,6 +8007,7 @@ function FinanceApp({
             (debts || []).reduce((s, d) => s + (parseFloat(d.minPayment) || 0), 0),
           onGoIncome: () => setTab(1),
         }),
+      tab === 0 && victisCreatedBy(),
       tab === 1 &&
         React.createElement(FinanceIncomeTab, {
           incomes: incomes,
