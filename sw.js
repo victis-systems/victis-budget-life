@@ -1,5 +1,5 @@
-const CACHE = "victis-budget-life-20261207_120000";
-const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "victis-report-bug.js"];
+const CACHE = "victis-budget-life-20261207_130000";
+const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "victis-report-bug.js", "fonts/Inter-Regular.woff2", "fonts/Inter-Medium.woff2", "fonts/Inter-SemiBold.woff2", "fonts/Inter-Bold.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,6 +36,12 @@ self.addEventListener("fetch", (event) => {
         caches.match("index.html").then((hit) => hit || caches.match("./"))
       )
     );
+    return;
+  }
+
+  // The bundled Inter font files (fonts/), kept under their full address.
+  if (/\/fonts\/Inter-[A-Za-z]+\.woff2$/.test(url.pathname)) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
     return;
   }
 

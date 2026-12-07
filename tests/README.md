@@ -34,6 +34,7 @@ npx playwright test
 | `break-fix.spec.js` | Breaks found by attacking the app on purpose: damaged saved data, backups that would crash or wipe the app, a restore that fails halfway, the PIN wait surviving a reopen, Graphs reordering debts, taking money out of a savings goal, accents and emoji in the bills spreadsheet, and two tabs open at once. Runs on the fixed build only |
 | `report-bug.spec.js` | Report a bug (Settings) sends only the words, the app name and its version; a report made offline waits on the phone and sends when back online; the privacy policy says what it sends. The bug intake is faked: nothing reaches bugs.victis.systems |
 | `footer.spec.js` | The bottom of Home has a plain "Created by Victis Systems" link to https://victis.systems (no query string, no referrer) that opens a new tab and leaves the app where it was, with nothing covering it. The site is faked: nothing reaches victis.systems |
+| `fonts.spec.js` | The text is drawn in Inter, loaded from the app's own `fonts/` folder (no Google font, no font from outside); the Report a bug sheet is in Inter too, and no request leaves the test server |
 
 `app.js` holds the sample data and the small helpers for moving around the app.
 `fixtures.js` holds the shared setup (network block, error collection, storage helpers).
