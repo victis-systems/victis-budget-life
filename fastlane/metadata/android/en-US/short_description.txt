@@ -1,0 +1,1 @@
+Budget with no bank link and no tracking. Works offline.
