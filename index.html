@@ -334,6 +334,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 <!-- Report a bug: the one thing in the app that goes online, and only when the person taps Send. -->
 <script src="victis-report-bug.js"></script>
 <script>try{VictisReportBug.init({app:"Budget Life",name:"Budget Life",version:"1.0.0"});}catch(e){console.error("Report a bug failed to start:",e);}</script>
+<!-- Delete protection: an optional delete PIN and Recently deleted (30 days), on this phone only. No network. -->
+<script src="victis-delete-guard.js"></script>
 <script>
   // window.storage: localStorage first; photos and anything too big for localStorage go to IndexedDB
   window.victisIDB=(function(){
@@ -587,6 +589,201 @@ function victisSaveFailed(key) {
       } catch (e) {}
     }, 9e3);
   } catch (e) {}
+}
+// ---- Delete protection (victis-delete-guard.js, the _kits/delete-guard kit) ----
+// Derek, 2026-12-08: "Add it to all apps". Before anything is deleted: the
+// delete PIN when one is set, then a copy in Recently deleted for 30 days, on
+// this phone only. If the copy can't be kept, nothing is deleted. The app's own
+// PIN lock stays exactly as it was; this sits beside it.
+/** A short message at the bottom of the screen (Delete protection's own words). */
+function vdgNotice(text) {
+  try {
+    const el = document.createElement("div");
+    el.setAttribute("role", "alert");
+    el.style.cssText =
+      "position:fixed;left:12px;right:12px;bottom:84px;z-index:100000;background:#2a1215;border:1px solid #FF6B6B;color:#fff;border-radius:12px;padding:12px 14px;font:13px/1.5 Inter,-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,0.5);";
+    el.textContent = text;
+    el.onclick = () => el.remove();
+    document.body.appendChild(el);
+    setTimeout(() => {
+      try {
+        el.remove();
+      } catch (e) {}
+    }, 6e3);
+  } catch (e) {}
+}
+function vdg() {
+  return window.VictisDeleteGuard || null;
+}
+/** Asks the delete PIN (when one is set), then keeps `payload` in Recently
+ *  deleted. Resolves { id } when the delete may go ahead, or null when it mustn't. */
+function guardDelete(what, kind, label, payload, action) {
+  const g = vdg();
+  if (!g) return Promise.resolve({ id: null });
+  return g.allow({ what: what, action: action }).then((ok) => {
+    if (!ok) return null;
+    if (!kind) return { id: null };
+    return vdgKeep(kind, label, payload);
+  });
+}
+/** Keeps a copy without asking the PIN.
+ *  Returns { id }, or null after saying it couldn't be kept. */
+function vdgKeep(kind, label, payload) {
+  const g = vdg();
+  if (!g) return { id: null };
+  try {
+    return { id: g.keep({ kind: kind, label: String(label).slice(0, 200), data: payload }) };
+  } catch (err) {
+    vdgNotice(err.message);
+    return null;
+  }
+}
+/** Drops the Recently deleted copy when the delete didn't happen after all. */
+function unkeep(gd) {
+  const g = vdg();
+  if (g && gd && gd.id) {
+    try {
+      g.remove(gd.id);
+    } catch (e) {}
+  }
+}
+/** Changes a saved list and tells the screens showing it to load it again. */
+function vdgPut(key, change) {
+  return Promise.resolve(window.storage.get(key)).then((r) => {
+    let cur = null;
+    try {
+      cur = r ? JSON.parse(r.value) : null;
+    } catch (e) {}
+    const text = JSON.stringify(change(cur));
+    return Promise.resolve(window.storage.set(key, text)).then((ok) => {
+      if (!ok) return false;
+      try {
+        window.dispatchEvent(new StorageEvent("storage", { key: key, newValue: text }));
+      } catch (e) {}
+      return true;
+    });
+  });
+}
+/** Brings back one thing from Recently deleted: { key, item, index } goes back
+ *  into its saved list where it was. Already there (an Undo put it back): left alone. */
+function vdgRestore(item) {
+  const d = (item && item.data) || {};
+  if ("everything" === item.kind) return budgetRestoreAll(d.keys).catch(() => false);
+  if ("string" !== typeof d.key || !d.item || "object" !== typeof d.item) return false;
+  const same = JSON.stringify(d.item);
+  return vdgPut(d.key, (cur) => {
+    const list = Array.isArray(cur) ? cur.slice() : [];
+    if (list.some((x) => JSON.stringify(x) === same)) return list;
+    const at = "number" === typeof d.index && d.index >= 0 ? Math.min(d.index, list.length) : list.length;
+    list.splice(at, 0, d.item);
+    return list;
+  }).catch(() => false);
+}
+/** Brings back what was in Budget Life before a backup was restored over it.
+ *  Empty now: it all comes back. Otherwise whatever is missing is added back. */
+function budgetRestoreAll(keys) {
+  if (!keys || "object" !== typeof keys) return Promise.resolve(false);
+  const names = BUDGET_BACKUP_KEYS.filter((k) => "string" === typeof keys[k]);
+  return names.reduce(
+    (p, k) =>
+      p.then((ok) => {
+        if (!ok) return false;
+        let was;
+        try {
+          was = JSON.parse(keys[k]);
+        } catch (e) {
+          return true;
+        }
+        return vdgPut(k, (cur) => {
+          if (Array.isArray(was)) {
+            const list = Array.isArray(cur) ? cur.slice() : [];
+            const have = new Set(list.map((x) => JSON.stringify(x)));
+            const ids = new Set(list.map((x) => x && x.id).filter((x) => null != x));
+            was.forEach((x) => {
+              if (have.has(JSON.stringify(x)) || (x && null != x.id && ids.has(x.id))) return;
+              list.push(x);
+            });
+            return list;
+          }
+          if (was && "object" === typeof was) {
+            const obj = cur && "object" === typeof cur && !Array.isArray(cur) ? { ...cur } : {};
+            Object.keys(was).forEach((f) => {
+              if (!(f in obj)) obj[f] = was[f];
+            });
+            return obj;
+          }
+          return null == cur || "" === cur ? was : cur;
+        });
+      }),
+    Promise.resolve(true),
+  );
+}
+if (vdg()) vdg().init({ app: "victis-budget-life", name: "Budget Life", restore: vdgRestore });
+/** The Delete protection card in Settings, next to Report a bug. */
+function VdgCard() {
+  const [, setTick] = useState(0);
+  const g = vdg();
+  if (!g) return null;
+  const s = g.status();
+  const after = () => setTick((t) => t + 1);
+  const btn = {
+    minHeight: 48,
+    padding: "0 14px",
+    background: "transparent",
+    border: "1px solid var(--c-border)",
+    borderRadius: 8,
+    color: "var(--c-brand)",
+    fontSize: 13,
+    fontWeight: 600,
+    cursor: "pointer",
+  };
+  return React.createElement(
+    "div",
+    {
+      id: "guard-card",
+      style: {
+        marginTop: 16,
+        padding: "14px 16px",
+        background: "var(--c-bg-sec)",
+        border: "1px solid var(--c-border-soft)",
+        borderRadius: 12,
+        textAlign: "left",
+      },
+    },
+    React.createElement(
+      "div",
+      { style: { fontSize: 15, fontWeight: 600, color: "var(--c-text)", marginBottom: 4 } },
+      "Delete protection",
+    ),
+    React.createElement(
+      "div",
+      { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.5, marginBottom: 6 } },
+      "An optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this phone only.",
+    ),
+    React.createElement(
+      "div",
+      { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 10 } },
+      (s.pin ? "Delete PIN is on." : "Delete PIN is off.") +
+        " " +
+        (s.kept
+          ? s.kept + (1 === s.kept ? " thing" : " things") + " in Recently deleted."
+          : "Nothing in Recently deleted."),
+    ),
+    React.createElement(
+      "div",
+      { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      React.createElement(
+        "button",
+        { "data-act": "guard-settings", onClick: () => g.openSettings().then(after), style: btn },
+        "Delete protection",
+      ),
+      React.createElement(
+        "button",
+        { "data-act": "guard-trash", onClick: () => g.openTrash().then(after), style: btn },
+        "Recently deleted",
+      ),
+    ),
+  );
 }
 // Saved data that isn't the shape the screen expects (a list that is null, a
 // list holding null) would crash every open, so it falls back to the empty value.
@@ -1711,7 +1908,18 @@ function FinanceHomeTab({
                     if (
                       window.confirm("Delete the savings goal “" + (g.name || "this goal") + "”?")
                     )
-                      setSavingsGoals((prev) => prev.filter((x) => x.id !== g.id));
+                      guardDelete(
+                        "the savings goal “" + (g.name || "this goal") + "”",
+                        "savings-goal",
+                        "Savings goal: " + (g.name || "Goal"),
+                        {
+                          key: "ft_finance_savings_goals",
+                          item: g,
+                          index: (savingsGoals || []).indexOf(g),
+                        },
+                      ).then((gd) => {
+                        if (gd) setSavingsGoals((prev) => prev.filter((x) => x.id !== g.id));
+                      });
                   },
                   "aria-label": "Delete savings goal",
                   style: {
@@ -1914,7 +2122,14 @@ function FinanceIncomeTab({
             {
               onClick: () => {
                 if (window.confirm("Delete the income “" + (src.label || "this income") + "”?"))
-                  setIncomes((prev) => prev.filter((s) => s.id !== src.id));
+                  guardDelete(
+                    "the income “" + (src.label || "this income") + "”",
+                    "income",
+                    "Income: " + (src.label || "Income"),
+                    { key: "ft_finance_incomes", item: src, index: (incomes || []).indexOf(src) },
+                  ).then((gd) => {
+                    if (gd) setIncomes((prev) => prev.filter((s) => s.id !== src.id));
+                  });
               },
               "aria-label": "Delete income",
               style: {
@@ -2767,7 +2982,18 @@ function FinanceBillsTab({
                                   "Delete the bill “" + (bill.name || "this bill") + "”?",
                                 )
                               )
-                                setBills((prev) => prev.filter((b) => b.id !== bill.id));
+                                guardDelete(
+                                  "the bill “" + (bill.name || "this bill") + "”",
+                                  "bill",
+                                  "Bill: " + (bill.name || "Bill"),
+                                  {
+                                    key: "ft_finance_bills",
+                                    item: bill,
+                                    index: (bills || []).indexOf(bill),
+                                  },
+                                ).then((gd) => {
+                                  if (gd) setBills((prev) => prev.filter((b) => b.id !== bill.id));
+                                });
                             },
                             "aria-label": "Delete bill",
                             style: {
@@ -3199,7 +3425,14 @@ function FinanceBillsTab({
                     {
                       onClick: () => {
                         if (window.confirm("Delete the debt “" + (d.name || "this debt") + "”?"))
-                          setDebts((prev) => prev.filter((x) => x.id !== d.id));
+                          guardDelete(
+                            "the debt “" + (d.name || "this debt") + "”",
+                            "debt",
+                            "Debt: " + (d.name || "Debt"),
+                            { key: "ft_finance_debts", item: d, index: (debts || []).indexOf(d) },
+                          ).then((gd) => {
+                            if (gd) setDebts((prev) => prev.filter((x) => x.id !== d.id));
+                          });
                       },
                       "aria-label": "Delete debt",
                       style: {
@@ -3821,7 +4054,18 @@ function FinanceBillsTab({
                     if (
                       window.confirm("Delete the savings goal “" + (g.name || "this goal") + "”?")
                     )
-                      setSavingsGoals((prev) => prev.filter((x) => x.id !== g.id));
+                      guardDelete(
+                        "the savings goal “" + (g.name || "this goal") + "”",
+                        "savings-goal",
+                        "Savings goal: " + (g.name || "Goal"),
+                        {
+                          key: "ft_finance_savings_goals",
+                          item: g,
+                          index: (savingsGoals || []).indexOf(g),
+                        },
+                      ).then((gd) => {
+                        if (gd) setSavingsGoals((prev) => prev.filter((x) => x.id !== g.id));
+                      });
                   },
                   "aria-label": "Delete savings goal",
                   style: {
@@ -6498,7 +6742,18 @@ function FinanceFloorTab({
             {
               onClick: () => {
                 if (window.confirm("Delete this savings habit?"))
-                  setFloorGoals((prev) => prev.filter((g) => g.id !== goal.id));
+                  guardDelete(
+                    "this savings habit",
+                    "savings-habit",
+                    "Savings habit: " + String(goal.text || "Habit").slice(0, 80),
+                    {
+                      key: "ft_finance_floor_goals",
+                      item: goal,
+                      index: (floorGoals || []).indexOf(goal),
+                    },
+                  ).then((gd) => {
+                    if (gd) setFloorGoals((prev) => prev.filter((g) => g.id !== goal.id));
+                  });
               },
               "aria-label": "Delete savings habit",
               style: {
@@ -6744,7 +6999,20 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
     setLabel("");
     setNote("");
   };
-  const del = (id) => setExpenses((prev) => (prev || []).filter((e) => e.id !== id));
+  // Delete protection: the delete PIN (when one is set), then a copy in
+  // Recently deleted, then the expense goes.
+  const del = (id) => {
+    const gone = (expenses || []).find((e) => e.id === id);
+    if (!gone) return;
+    guardDelete(
+      "this expense",
+      "expense",
+      "Expense: " + (gone.label || gone.category || "Expense") + ", " + moneyCents(gone.amount) + " (" + (gone.date || "") + ")",
+      { key: "ft_finance_expenses", item: gone, index: (expenses || []).indexOf(gone) },
+    ).then((gd) => {
+      if (gd) setExpenses((prev) => (prev || []).filter((e) => e.id !== id));
+    });
+  };
   const filtered = (expenses || []).filter((e) => {
     if (filterCat && e.category !== filterCat) return false;
     if (filterMonth && e.month !== filterMonth) return false;
@@ -7325,6 +7593,8 @@ function FinanceApp({
   };
   useEffect(() => {
     window.budgetLifeBack = () => {
+      // A Delete protection sheet (delete PIN, Recently deleted) closes first.
+      if (vdg() && vdg().back()) return true;
       if (lockState === "locked") return false;
       if (pinSetup || pinAction) {
         setPinAction(null);
@@ -8385,6 +8655,7 @@ function BudgetPrivacyPolicy({ onClose: onClose }) {
       "Who sees it",
       "Only you. We never receive your data, so we cannot sell it, share it or use it for ads.",
     ],
+    ["Delete protection", "Delete protection: an optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this phone only. Both are in Settings."],
     [
       "Deleting it",
       "To erase everything, open your phone's Settings, go to Apps, then Budget Life, then Storage (on some phones, Storage & cache), and tap Clear storage. Uninstalling the app erases it too. There is no other copy anywhere, so once it is cleared it is gone for good.",
@@ -8621,6 +8892,19 @@ function BudgetSettings({
           const r = await window.storage.get(k);
           before[k] = r && r.value != null ? r.value : null;
         }
+        // Delete protection: the delete PIN (when one is set), then what's here
+        // now waits in Recently deleted before the backup replaces it.
+        const had = Object.values(before).some(
+          (v) => v != null && !["[]", "{}", '""', "null", "0"].includes(v),
+        );
+        const gd = await guardDelete(
+          "what's in Budget Life now (the backup replaces it)",
+          had ? "everything" : null,
+          "What was in Budget Life before restoring a backup",
+          had ? { keys: before } : null,
+          "Restore",
+        );
+        if (!gd) return;
         let failed = false;
         for (const k of BUDGET_BACKUP_KEYS) {
           if (Object.prototype.hasOwnProperty.call(parsed.data, k)) {
@@ -8635,6 +8919,7 @@ function BudgetSettings({
             if (before[k] != null) await window.storage.set(k, before[k]);
             else await window.storage.delete(k);
           }
+          unkeep(gd);
           setStatus({
             ok: false,
             msg: "The backup couldn't be saved on this phone, so nothing was changed. Free up some space on your phone, then try again.",
@@ -8873,6 +9158,7 @@ function BudgetSettings({
             "Report a bug",
           ),
         ),
+        React.createElement(VdgCard, null),
         React.createElement(
           "div",
           { style: { fontSize: 12, color: "var(--c-muted)", textAlign: "center", marginTop: 16 } },
