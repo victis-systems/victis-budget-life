@@ -1,4 +1,4 @@
-Budget Life is a free budget that never connects to your bank, never tracks you and works without internet. You type in your own numbers. Doing that yourself, month after month, is what builds the habit.
+Budget Life is a budget that never connects to your bank, never tracks you and works without internet. You type in your own numbers. Doing that yourself, month after month, is what builds the habit.
 
 NO BANK LINK. NO CREDIT CARD OFFERS.
 
@@ -36,10 +36,6 @@ Based on a search of F-Droid's public library on 12/4/2026, we found no other bu
 NON-FREE NETWORK SERVICES
 
 Report a bug sends your words, the app version and the Android version to the Victis bug intake (bugs.victis.systems), only when you tap Send. The intake's code isn't open source. Nothing else in the app goes online.
-
-FREE
-
-Budget Life is free. There's nothing to buy and no subscription.
 
 A few links, like the videos in the Gig Library, open outside the app and need a connection. Budget Life helps you keep track of your own numbers. It isn't financial, legal or tax advice.
 
