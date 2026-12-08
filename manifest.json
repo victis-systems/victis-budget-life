@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Budget Life",
   "short_name": "Budget Life",
-  "description": "Budget tracker. No ads, no tracking, no account. Everything stays on your phone.",
+  "description": "Free budget tracker. No ads, no tracking, no account. Everything stays on your phone.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
