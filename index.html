@@ -982,7 +982,7 @@ function FinanceSectionLabel({ children: children }) {
     "div",
     {
       style: {
-        fontSize: 11,
+        fontSize: 13,
         color: "var(--c-muted)",
         textTransform: "uppercase",
         letterSpacing: "0.08em",
@@ -1164,7 +1164,7 @@ function FinanceHomeTab({
           (totalMinPayments > 0 ? "Bills and debts" : "Bills") +
             (emergencyCommitted ? " + savings" : ""),
           money(totalExpenses + (emergencyCommitted || 0)),
-          "var(--c-red)",
+          totalExpenses + (emergencyCommitted || 0) > 0 ? "var(--c-red)" : "var(--c-text)",
         ],
         [
           "Left over",
@@ -1192,7 +1192,7 @@ function FinanceHomeTab({
           ),
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 3 } },
+            { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 3 } },
             l,
           ),
         ),
@@ -1210,7 +1210,7 @@ function FinanceHomeTab({
             { style: { flex: 1, padding: "10px 12px", marginBottom: 0 } },
             React.createElement(
               "div",
-              { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+              { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
               "Savings",
             ),
             React.createElement(
@@ -1221,7 +1221,7 @@ function FinanceHomeTab({
             totalSavingsTarget > 0 &&
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)" } },
+                { style: { fontSize: 13, color: "var(--c-muted)" } },
                 "of ",
                 money(totalSavingsTarget),
                 " goal",
@@ -1229,7 +1229,7 @@ function FinanceHomeTab({
             (savingsGoals || []).map((g) =>
               React.createElement(
                 "div",
-                { key: g.id, style: { fontSize: 11, color: "var(--c-muted)", marginTop: 3 } },
+                { key: g.id, style: { fontSize: 13, color: "var(--c-muted)", marginTop: 3 } },
                 g.name,
                 ": ",
                 React.createElement(
@@ -1245,7 +1245,7 @@ function FinanceHomeTab({
             { style: { flex: 1, padding: "10px 12px", marginBottom: 0 } },
             React.createElement(
               "div",
-              { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+              { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
               "Net worth",
             ),
             React.createElement(
@@ -1263,7 +1263,7 @@ function FinanceHomeTab({
             ),
             React.createElement(
               "div",
-              { style: { fontSize: 11, color: "var(--c-muted)" } },
+              { style: { fontSize: 13, color: "var(--c-muted)" } },
               "savings minus debt",
             ),
           ),
@@ -1277,7 +1277,7 @@ function FinanceHomeTab({
                 background: "rgba(255,107,107,0.07)",
                 borderRadius: 10,
                 border: "1px solid rgba(255,107,107,0.15)",
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-muted)",
                 lineHeight: 1.6,
               },
@@ -1351,7 +1351,7 @@ function FinanceHomeTab({
             ),
             React.createElement(
               "span",
-              { style: { fontSize: 11, color: "var(--c-muted)" } },
+              { style: { fontSize: 13, color: "var(--c-muted)" } },
               regularBills.filter((b) => financeLog[b.id + "_" + currentMonth]).length,
               " of ",
               regularBills.length,
@@ -1439,7 +1439,7 @@ function FinanceHomeTab({
             ),
         React.createElement(
           "div",
-          { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 3 } },
+          { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 3 } },
           "Pay changes week to week? Log each paycheck on the Income tab to see your real average.",
         ),
       ),
@@ -1448,7 +1448,7 @@ function FinanceHomeTab({
     emergencyCommitted &&
       React.createElement(
         "div",
-        { style: { fontSize: 11, color: "var(--c-brand)", textAlign: "center", marginBottom: 8 } },
+        { style: { fontSize: 13, color: "var(--c-brand)", textAlign: "center", marginBottom: 8 } },
         "💚 ",
         money(emergencyCommitted),
         " a month set aside for your emergency fund",
@@ -1464,12 +1464,12 @@ function FinanceHomeTab({
           null,
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 10, lineHeight: 1.6 } },
+            { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 10, lineHeight: 1.6 } },
             "An emergency fund is money set aside for surprises, like a car repair. It starts small. Even $5 a month builds the habit, and if money is tight, starting low is still starting.",
           ),
           React.createElement(
             "div",
-            { style: { fontSize: 11, fontWeight: 600, color: "var(--c-text)", marginBottom: 6 } },
+            { style: { fontSize: 13, fontWeight: 600, color: "var(--c-text)", marginBottom: 6 } },
             "Step 1: How many months of bills should it cover?",
           ),
           React.createElement(
@@ -1534,7 +1534,7 @@ function FinanceHomeTab({
                   "span",
                   {
                     style: {
-                      fontSize: 11,
+                      fontSize: 13,
                       color: "var(--c-muted)",
                       maxWidth: "100%",
                       overflow: "hidden",
@@ -1553,7 +1553,7 @@ function FinanceHomeTab({
               React.createElement(
                 "div",
                 {
-                  style: { fontSize: 11, fontWeight: 600, color: "var(--c-text)", marginBottom: 6 },
+                  style: { fontSize: 13, fontWeight: 600, color: "var(--c-text)", marginBottom: 6 },
                 },
                 "Step 2: How much of your left-over money goes to savings?",
               ),
@@ -1603,7 +1603,7 @@ function FinanceHomeTab({
                     ),
                     React.createElement(
                       "span",
-                      { style: { fontSize: 11, color: "var(--c-muted)" } },
+                      { style: { fontSize: 13, color: "var(--c-muted)" } },
                       money(amt),
                       " a month",
                     ),
@@ -1612,7 +1612,7 @@ function FinanceHomeTab({
                       remaining > 0 &&
                       React.createElement(
                         "span",
-                        { style: { fontSize: 11, color: "var(--c-brand)" } },
+                        { style: { fontSize: 13, color: "var(--c-brand)" } },
                         mos,
                         mos === 1 ? " month" : " months",
                       ),
@@ -1767,7 +1767,7 @@ function FinanceHomeTab({
           justCommitted &&
             React.createElement(
               "div",
-              { style: { fontSize: 11, color: "var(--c-brand)", textAlign: "center" } },
+              { style: { fontSize: 13, color: "var(--c-brand)", textAlign: "center" } },
               "✓ ",
               money(justCommitted),
               " a month set aside. A savings habit was added, and Left over above now counts it.",
@@ -1862,7 +1862,7 @@ function FinanceHomeTab({
                   borderRadius: 8,
                   background: "var(--c-bg-ter)",
                   color: "var(--c-text)",
-                  fontSize: 12,
+                  fontSize: 14,
                   border: "1px solid var(--c-border)",
                   outline: "none",
                 },
@@ -2020,7 +2020,7 @@ function FinanceIncomeTab({
             {
               style: {
                 marginTop: 8,
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-warn)",
                 lineHeight: 1.6,
                 padding: "7px 10px",
@@ -2058,7 +2058,7 @@ function FinanceIncomeTab({
     React.createElement(FinanceSectionLabel, null, "Income sources"),
     React.createElement(
       "div",
-      { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 10, lineHeight: 1.6 } },
+      { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 10, lineHeight: 1.6 } },
       "Having 2 or 3 jobs is normal, and nothing to be ashamed of. Add each one separately so you can see which pays what and plan around hours changing.",
     ),
     (incomes || []).map((src, srcIndex) =>
@@ -2067,7 +2067,7 @@ function FinanceIncomeTab({
         { key: src.id, style: { marginBottom: 8 } },
         React.createElement(
           "div",
-          { style: { display: "flex", gap: 6, alignItems: "center" } },
+          { style: { display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" } },
           React.createElement("input", {
             value: src.label,
             onChange: (e) =>
@@ -2077,7 +2077,7 @@ function FinanceIncomeTab({
             placeholder: "Name (for example Day job)",
             "aria-label": "Income name",
             style: {
-              flex: 2,
+              flex: "1 1 100%",
               minWidth: 0,
               minHeight: 48,
               boxSizing: "border-box",
@@ -2085,14 +2085,14 @@ function FinanceIncomeTab({
               borderRadius: 8,
               background: "var(--c-bg-ter)",
               color: "var(--c-text)",
-              fontSize: 13,
+              fontSize: 14,
               border: "1px solid var(--c-border)",
               outline: "none",
             },
           }),
           React.createElement(
             "div",
-            { style: { display: "flex", alignItems: "center", gap: 4, flex: 1 } },
+            { style: { display: "flex", alignItems: "center", gap: 4, flex: 1, minWidth: 0 } },
             React.createElement("span", { style: { fontSize: 13, color: "var(--c-muted)" } }, "$"),
             React.createElement("input", {
               type: "number",
@@ -2113,7 +2113,7 @@ function FinanceIncomeTab({
                 borderRadius: 8,
                 background: "var(--c-bg-ter)",
                 color: "var(--c-text)",
-                fontSize: 13,
+                fontSize: 14,
                 border: "1px solid var(--c-border)",
                 outline: "none",
               },
@@ -2154,7 +2154,7 @@ function FinanceIncomeTab({
         srcIndex === 0 &&
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 6 } },
+            { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 6 } },
             "About how much you bring home a month after taxes. Change it any time your hours change.",
           ),
       ),
@@ -2180,7 +2180,7 @@ function FinanceIncomeTab({
           borderRadius: 8,
           background: "var(--c-bg-ter)",
           color: "var(--c-text)",
-          fontSize: 13,
+          fontSize: 14,
           border: "1px solid var(--c-border)",
           outline: "none",
           marginBottom: 8,
@@ -2210,7 +2210,7 @@ function FinanceIncomeTab({
             borderRadius: 8,
             background: "var(--c-bg-ter)",
             color: "var(--c-text)",
-            fontSize: 13,
+            fontSize: 14,
             border: "1px solid var(--c-border)",
             outline: "none",
           },
@@ -2256,7 +2256,7 @@ function FinanceIncomeTab({
       (incomes || []).length === 0 &&
         React.createElement(
           "div",
-          { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.5 } },
+          { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.5 } },
           "No sources yet. If your hours vary week to week, put your best guess, then use the weekly log below to track what you actually bring home.",
         ),
     ),
@@ -2266,7 +2266,7 @@ function FinanceIncomeTab({
       null,
       React.createElement(
         "div",
-        { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.6, marginBottom: 10 } },
+        { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.6, marginBottom: 10 } },
         "Hours vary? Log each paycheck after you get it. After 4 weeks the app compares your real average with your estimate, and it marks lean and strong weeks so you can save more in the good ones.",
       ),
       (incomes || []).length > 0 &&
@@ -2321,7 +2321,7 @@ function FinanceIncomeTab({
                   "div",
                   {
                     style: {
-                      fontSize: 11,
+                      fontSize: 13,
                       color: "var(--c-muted)",
                       marginBottom: 8,
                       lineHeight: 1.5,
@@ -2358,7 +2358,7 @@ function FinanceIncomeTab({
                       borderRadius: 8,
                       background: "var(--c-bg-ter)",
                       color: "var(--c-text)",
-                      fontSize: 13,
+                      fontSize: 14,
                       border: "1px solid var(--c-border)",
                       outline: "none",
                     },
@@ -2422,7 +2422,7 @@ function FinanceIncomeTab({
           null,
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 6 } },
+            { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 6 } },
             "Last ",
             last12Weeks.length,
             last12Weeks.length === 1 ? " week" : " weeks",
@@ -2477,7 +2477,7 @@ function FinanceIncomeTab({
               style: {
                 display: "flex",
                 justifyContent: "space-between",
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-muted)",
               },
             },
@@ -2498,7 +2498,7 @@ function FinanceIncomeTab({
           null,
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 10, lineHeight: 1.6 } },
+            { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 10, lineHeight: 1.6 } },
             "An emergency fund starts small. Even $5 a month builds the habit, and if money is tight, starting low is still starting.",
           ),
           React.createElement(
@@ -2544,7 +2544,7 @@ function FinanceIncomeTab({
                 ),
                 React.createElement(
                   "span",
-                  { style: { fontSize: 11, color: "var(--c-muted)" } },
+                  { style: { fontSize: 13, color: "var(--c-muted)" } },
                   money(amt),
                   " a month",
                 ),
@@ -2779,7 +2779,7 @@ function FinanceBillsTab({
               ),
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 2 } },
+                { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 2 } },
                 l,
               ),
             ),
@@ -2873,7 +2873,7 @@ function FinanceBillsTab({
                         ),
                         React.createElement(
                           "div",
-                          { style: { fontSize: 11, color: "var(--c-muted)" } },
+                          { style: { fontSize: 13, color: "var(--c-muted)" } },
                           moneyAmount(bill.amount),
                           " a month",
                           dueDay
@@ -2900,7 +2900,7 @@ function FinanceBillsTab({
                           Math.min(dueDay, daysInThisMonth()) < new Date().getDate() &&
                           React.createElement(
                             "div",
-                            { style: { fontSize: 11, marginTop: 3, color: "var(--c-red)" } },
+                            { style: { fontSize: 13, marginTop: 3, color: "var(--c-red)" } },
                             "Was due the " +
                               ordinalDay(Math.min(dueDay, daysInThisMonth())) +
                               " and isn't marked paid yet",
@@ -2911,14 +2911,10 @@ function FinanceBillsTab({
                             "div",
                             {
                               style: {
-                                fontSize: 11,
+                                fontSize: 13,
                                 marginTop: 3,
                                 color:
-                                  daysEarly > 0
-                                    ? "var(--c-brand)"
-                                    : daysEarly < 0
-                                      ? "var(--c-red)"
-                                      : "var(--c-warn)",
+                                  daysEarly < 0 ? "var(--c-red)" : "var(--c-brand)",
                               },
                             },
                             daysEarly > 0
@@ -2937,7 +2933,12 @@ function FinanceBillsTab({
                           ),
                         React.createElement(
                           "div",
-                          { style: { display: "flex", gap: 3, marginTop: 5 } },
+                          { style: { fontSize: 12, color: "var(--c-muted)", marginTop: 6 } },
+                          "Last 12 months",
+                        ),
+                        React.createElement(
+                          "div",
+                          { style: { display: "flex", gap: 3, marginTop: 4 } },
                           months.map((m, i) => {
                             const mPaid = financeLog[bill.id + "_" + m];
                             const mDate = financeLog[bill.id + "_" + m + "_date"];
@@ -2949,6 +2950,14 @@ function FinanceBillsTab({
                                     return pd < due;
                                   })()
                                 : false;
+                            const mLate =
+                              mDate && dueDay
+                                ? (() => {
+                                    const pd = parseLocalDate(mDate);
+                                    const due = dueDateInMonth(pd, dueDay);
+                                    return pd > due;
+                                  })()
+                                : false;
                             return React.createElement("div", {
                               key: i,
                               style: {
@@ -2956,9 +2965,9 @@ function FinanceBillsTab({
                                 height: 8,
                                 borderRadius: "50%",
                                 background: mPaid
-                                  ? mEarly
-                                    ? "var(--c-brand)"
-                                    : "var(--c-warn)"
+                                  ? mLate
+                                    ? "var(--c-warn)"
+                                    : "var(--c-brand)"
                                   : m === currentMonth
                                     ? "rgba(var(--c-brand-rgb),0.4)"
                                     : "var(--c-bg-ter)",
@@ -3110,7 +3119,7 @@ function FinanceBillsTab({
                 borderRadius: 8,
                 background: "var(--c-bg-ter)",
                 color: "var(--c-text)",
-                fontSize: 13,
+                fontSize: 14,
                 border: "1px solid var(--c-border)",
                 outline: "none",
                 marginBottom: 8,
@@ -3131,7 +3140,7 @@ function FinanceBillsTab({
                 null,
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Monthly amount ($)",
                 ),
                 React.createElement("input", {
@@ -3160,7 +3169,7 @@ function FinanceBillsTab({
                 null,
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Due day of month",
                 ),
                 React.createElement("input", {
@@ -3309,7 +3318,7 @@ function FinanceBillsTab({
                 background: "rgba(255,107,107,0.07)",
                 borderRadius: 10,
                 border: "1px solid rgba(255,107,107,0.15)",
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-muted)",
                 lineHeight: 1.6,
                 marginBottom: 12,
@@ -3374,12 +3383,12 @@ function FinanceBillsTab({
                   ),
                   React.createElement(
                     "div",
-                    { style: { fontSize: 11, color: col, fontWeight: 600, marginTop: 2 } },
+                    { style: { fontSize: 13, color: col, fontWeight: 600, marginTop: 2 } },
                     lbl,
                   ),
                   React.createElement(
                     "div",
-                    { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 2 } },
+                    { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 2 } },
                     "Balance: ",
                     React.createElement(
                       "span",
@@ -3392,7 +3401,7 @@ function FinanceBillsTab({
                   parseFloat(d.minPayment) > 0 &&
                     React.createElement(
                       "div",
-                      { style: { fontSize: 11, color: "var(--c-muted)" } },
+                      { style: { fontSize: 13, color: "var(--c-muted)" } },
                       "Minimum payment: ",
                       React.createElement(
                         "span",
@@ -3416,7 +3425,7 @@ function FinanceBillsTab({
                         border: "none",
                         background: isExpanded ? "rgba(var(--c-brand-rgb),0.2)" : "var(--c-bg-ter)",
                         color: isExpanded ? "var(--c-brand)" : "var(--c-muted)",
-                        fontSize: 11,
+                        fontSize: 13,
                         cursor: "pointer",
                       },
                     },
@@ -3492,7 +3501,7 @@ function FinanceBillsTab({
                     "div",
                     {
                       style: {
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: 600,
                         color: "var(--c-muted)",
                         marginBottom: 8,
@@ -3523,7 +3532,7 @@ function FinanceBillsTab({
                           "div",
                           {
                             style: {
-                              fontSize: 11,
+                              fontSize: 13,
                               fontWeight: 700,
                               color: "var(--c-text)",
                               marginBottom: 4,
@@ -3541,13 +3550,13 @@ function FinanceBillsTab({
                         ),
                         React.createElement(
                           "div",
-                          { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 3 } },
+                          { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 3 } },
                           "Total paid: ",
                           money(parseFloat(p.totalPaid)),
                         ),
                         React.createElement(
                           "div",
-                          { style: { fontSize: 11, color: "var(--c-red)", marginTop: 2 } },
+                          { style: { fontSize: 13, color: "var(--c-red)", marginTop: 2 } },
                           "Interest: ",
                           money(parseFloat(p.totalInterest)),
                         ),
@@ -3558,7 +3567,7 @@ function FinanceBillsTab({
                     "div",
                     {
                       style: {
-                        fontSize: 11,
+                        fontSize: 13,
                         color: "var(--c-muted)",
                         marginTop: 8,
                         lineHeight: 1.6,
@@ -3601,7 +3610,7 @@ function FinanceBillsTab({
                       borderRadius: 8,
                       border: "none",
                       cursor: "pointer",
-                      fontSize: 11,
+                      fontSize: 13,
                       background:
                         debtType === k ? "rgba(var(--c-brand-rgb),0.2)" : "var(--c-bg-ter)",
                       color: debtType === k ? "var(--c-brand)" : "var(--c-muted)",
@@ -3615,7 +3624,7 @@ function FinanceBillsTab({
             React.createElement(
               "div",
               {
-                style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 8, lineHeight: 1.5 },
+                style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 8, lineHeight: 1.5 },
               },
               debtType === "revolving" &&
                 "Credit cards and lines of credit. Owing more than 30% of your limit hurts your credit score.",
@@ -3637,7 +3646,7 @@ function FinanceBillsTab({
                 borderRadius: 8,
                 background: "var(--c-bg-ter)",
                 color: "var(--c-text)",
-                fontSize: 13,
+                fontSize: 14,
                 border: "1px solid var(--c-border)",
                 outline: "none",
                 marginBottom: 8,
@@ -3649,6 +3658,7 @@ function FinanceBillsTab({
                 style: {
                   display: "grid",
                   gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  alignItems: "end",
                   gap: 8,
                   marginBottom: 8,
                 },
@@ -3658,7 +3668,7 @@ function FinanceBillsTab({
                 null,
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "What you owe now ($)",
                 ),
                 React.createElement("input", {
@@ -3687,7 +3697,7 @@ function FinanceBillsTab({
                 null,
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Interest rate, % a year (APR)",
                 ),
                 React.createElement("input", {
@@ -3718,7 +3728,7 @@ function FinanceBillsTab({
                 { style: { marginBottom: 8 } },
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Credit limit ($), optional",
                 ),
                 React.createElement("input", {
@@ -3748,7 +3758,7 @@ function FinanceBillsTab({
                 { style: { marginBottom: 10 } },
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Minimum payment, estimated at ",
                   moneyCents(
                     Math.min(
@@ -3787,7 +3797,7 @@ function FinanceBillsTab({
                 }),
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 4 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 4 } },
                   "Leave blank to use the estimate. Enter your real minimum if you know it.",
                 ),
               ),
@@ -3907,7 +3917,7 @@ function FinanceBillsTab({
         null,
         React.createElement(
           "div",
-          { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 12, lineHeight: 1.6 } },
+          { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 12, lineHeight: 1.6 } },
           "Name your savings goals. Seeing what you are saving for makes it real. Even $5 toward a goal is a vote for the future you want.",
         ),
         (savingsGoals || []).map((g) => {
@@ -4008,7 +4018,7 @@ function FinanceBillsTab({
                   borderRadius: 8,
                   background: "var(--c-bg-ter)",
                   color: "var(--c-text)",
-                  fontSize: 12,
+                  fontSize: 14,
                   border: "1px solid var(--c-border)",
                   outline: "none",
                 },
@@ -4118,7 +4128,7 @@ function FinanceBillsTab({
                   borderRadius: 8,
                   background: "var(--c-bg-ter)",
                   color: "var(--c-text)",
-                  fontSize: 13,
+                  fontSize: 14,
                   border: "1px solid var(--c-border)",
                   outline: "none",
                   marginBottom: 8,
@@ -4274,7 +4284,7 @@ function FinanceCashTab({ onGoGigs: onGoGigs }) {
       ),
       React.createElement(
         "div",
-        { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.7, marginBottom: 14 } },
+        { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.7, marginBottom: 14 } },
         "No judgment here. Sometimes rent is due in two days and the math doesn't work. Here are real options, listed from least costly to most.",
       ),
       [
@@ -4387,7 +4397,7 @@ function FinanceCashTab({ onGoGigs: onGoGigs }) {
               "div",
               {
                 style: {
-                  fontSize: 11,
+                  fontSize: 13,
                   color: "var(--c-warn)",
                   background: "rgba(255,183,71,0.08)",
                   borderRadius: 6,
@@ -4550,7 +4560,7 @@ function FinanceGraphsTab({
                   "div",
                   {
                     style: {
-                      fontSize: 11,
+                      fontSize: 13,
                       color: "var(--c-muted)",
                       marginBottom: 10,
                       lineHeight: 1.6,
@@ -4585,7 +4595,7 @@ function FinanceGraphsTab({
                     ),
                     React.createElement(
                       "div",
-                      { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 3 } },
+                      { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 3 } },
                       "Total saved ↑",
                     ),
                   ),
@@ -4606,7 +4616,7 @@ function FinanceGraphsTab({
                     ),
                     React.createElement(
                       "div",
-                      { style: { fontSize: 11, color: "var(--c-muted)", marginTop: 3 } },
+                      { style: { fontSize: 13, color: "var(--c-muted)", marginTop: 3 } },
                       "Total owed ↓",
                     ),
                   ),
@@ -4621,7 +4631,7 @@ function FinanceGraphsTab({
                       null,
                       React.createElement(
                         "div",
-                        { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 4 } },
+                        { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 4 } },
                         "Saved compared with owed",
                       ),
                       React.createElement(
@@ -4656,7 +4666,7 @@ function FinanceGraphsTab({
                             display: "flex",
                             justifyContent: "space-between",
                             marginTop: 4,
-                            fontSize: 11,
+                            fontSize: 13,
                             color: "var(--c-muted)",
                           },
                         },
@@ -4737,6 +4747,20 @@ function FinanceGraphsTab({
                 ),
               ),
             ),
+            monthlyData.every((d) => !(d.paid > 0)) &&
+              React.createElement(
+                "div",
+                {
+                  style: {
+                    fontSize: 13,
+                    color: "var(--c-muted)",
+                    textAlign: "center",
+                    marginTop: 10,
+                    lineHeight: 1.5,
+                  },
+                },
+                "Nothing marked paid yet. Tap Mark paid on a bill and it shows up here.",
+              ),
           ),
           React.createElement(FinanceSectionLabel, null, "Share of bills paid each month"),
           React.createElement(
@@ -4792,6 +4816,20 @@ function FinanceGraphsTab({
                 ),
               ),
             ),
+            consistencyData.every((d) => !(d.pct > 0)) &&
+              React.createElement(
+                "div",
+                {
+                  style: {
+                    fontSize: 13,
+                    color: "var(--c-muted)",
+                    textAlign: "center",
+                    marginTop: 10,
+                    lineHeight: 1.5,
+                  },
+                },
+                "Nothing marked paid yet. Tap Mark paid on a bill and it shows up here.",
+              ),
           ),
           categoryTotals.length > 0 &&
             React.createElement(
@@ -4828,7 +4866,7 @@ function FinanceGraphsTab({
                         " a month ",
                         React.createElement(
                           "span",
-                          { style: { fontSize: 11, color: "var(--c-muted)", fontWeight: 400 } },
+                          { style: { fontSize: 13, color: "var(--c-muted)", fontWeight: 400 } },
                           "(",
                           grandTotal > 0 ? Math.round((total / grandTotal) * 100) : 0,
                           "%)",
@@ -4893,7 +4931,7 @@ function FinanceGraphsTab({
                       },
                       React.createElement(
                         "span",
-                        { style: { fontSize: 11, color: "var(--c-muted)" } },
+                        { style: { fontSize: 13, color: "var(--c-muted)" } },
                         l,
                       ),
                       React.createElement(
@@ -4970,7 +5008,7 @@ function FinanceGraphsTab({
                           " ",
                           React.createElement(
                             "span",
-                            { style: { fontSize: 11, color: "var(--c-muted)", fontWeight: 400 } },
+                            { style: { fontSize: 13, color: "var(--c-muted)", fontWeight: 400 } },
                             d.apr ? "at " + d.apr + "% a year" : "",
                           ),
                         ),
@@ -5139,7 +5177,7 @@ function FinanceCreditTab() {
             ),
             React.createElement(
               "div",
-              { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.5 } },
+              { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.5 } },
               note,
             ),
           ),
@@ -5199,7 +5237,7 @@ function FinanceCreditTab() {
               ),
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.5 } },
+                { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.5 } },
                 note,
               ),
             ),
@@ -5236,7 +5274,7 @@ function FinanceCreditTab() {
           null,
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 10 } },
+            { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 10 } },
             "Compare two interest rates on the same loan",
           ),
           React.createElement(
@@ -5254,7 +5292,7 @@ function FinanceCreditTab() {
               null,
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                 "Loan amount ($)",
               ),
               React.createElement("input", {
@@ -5271,7 +5309,7 @@ function FinanceCreditTab() {
                   borderRadius: 8,
                   background: "var(--c-bg-ter)",
                   color: "var(--c-text)",
-                  fontSize: 13,
+                  fontSize: 14,
                   border: "1px solid var(--c-border)",
                   outline: "none",
                 },
@@ -5282,7 +5320,7 @@ function FinanceCreditTab() {
               null,
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                 "Months to pay it back",
               ),
               React.createElement("input", {
@@ -5299,7 +5337,7 @@ function FinanceCreditTab() {
                   borderRadius: 8,
                   background: "var(--c-bg-ter)",
                   color: "var(--c-text)",
-                  fontSize: 13,
+                  fontSize: 14,
                   border: "1px solid var(--c-border)",
                   outline: "none",
                 },
@@ -5321,7 +5359,7 @@ function FinanceCreditTab() {
               null,
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-brand)", marginBottom: 3 } },
+                { style: { fontSize: 13, color: "var(--c-brand)", marginBottom: 3 } },
                 "Rate with good credit, % a year",
               ),
               React.createElement("input", {
@@ -5338,7 +5376,7 @@ function FinanceCreditTab() {
                   borderRadius: 8,
                   background: "rgba(var(--c-brand-rgb),0.08)",
                   color: "var(--c-brand)",
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: 700,
                   border: "1px solid rgba(var(--c-brand-rgb),0.3)",
                   outline: "none",
@@ -5350,7 +5388,7 @@ function FinanceCreditTab() {
               null,
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-red)", marginBottom: 3 } },
+                { style: { fontSize: 13, color: "var(--c-red)", marginBottom: 3 } },
                 "Rate with poor credit, % a year",
               ),
               React.createElement("input", {
@@ -5367,7 +5405,7 @@ function FinanceCreditTab() {
                   borderRadius: 8,
                   background: "rgba(255,107,107,0.08)",
                   color: "var(--c-red)",
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: 700,
                   border: "1px solid rgba(255,107,107,0.3)",
                   outline: "none",
@@ -5398,7 +5436,7 @@ function FinanceCreditTab() {
                 ),
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Each month: ",
                   React.createElement(
                     "span",
@@ -5408,7 +5446,7 @@ function FinanceCreditTab() {
                 ),
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", marginBottom: 3 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", marginBottom: 3 } },
                   "Total paid: ",
                   React.createElement(
                     "span",
@@ -5418,7 +5456,7 @@ function FinanceCreditTab() {
                 ),
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: col } },
+                  { style: { fontSize: 13, color: col } },
                   "Interest paid: ",
                   money(loan.interest),
                 ),
@@ -5448,7 +5486,7 @@ function FinanceCreditTab() {
               ),
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.6 } },
+                { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.6 } },
                 "That's money you worked for, going to a lender instead of your future. Building your credit score is one of the best things you can do for your money.",
               ),
             ),
@@ -5554,7 +5592,7 @@ function FinanceCreditTab() {
                 ),
                 React.createElement(
                   "div",
-                  { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.5 } },
+                  { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.5 } },
                   note,
                 ),
               ),
@@ -6081,7 +6119,7 @@ function FinanceGigsTab() {
               React.createElement("span", { style: { color: "var(--c-red)", flexShrink: 0 } }, "✕"),
               React.createElement(
                 "div",
-                { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.5 } },
+                { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.5 } },
                 w,
               ),
             ),
@@ -6091,7 +6129,7 @@ function FinanceGigsTab() {
             {
               style: {
                 marginTop: 10,
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-text)",
                 lineHeight: 1.6,
                 fontStyle: "italic",
@@ -6156,7 +6194,7 @@ function FinanceGigsTab() {
             "span",
             {
               style: {
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: catFilter === c.key ? 700 : 500,
                 color: catFilter === c.key ? "var(--c-brand)" : "var(--c-muted)",
                 textAlign: "center",
@@ -6185,7 +6223,7 @@ function FinanceGigsTab() {
               borderRadius: 16,
               border: "none",
               cursor: "pointer",
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: 500,
               background: active ? "rgba(var(--c-brand-rgb),0.15)" : "var(--c-bg-ter)",
               color: active ? "var(--c-brand)" : "var(--c-muted)",
@@ -6203,7 +6241,7 @@ function FinanceGigsTab() {
       { style: { display: "flex", gap: 5, marginBottom: 14 } },
       React.createElement(
         "span",
-        { style: { fontSize: 11, color: "var(--c-muted)", alignSelf: "center", flexShrink: 0 } },
+        { style: { fontSize: 13, color: "var(--c-muted)", alignSelf: "center", flexShrink: 0 } },
         "Cost to start:",
       ),
       STARTUP_CHIPS.map((s) => {
@@ -6220,7 +6258,7 @@ function FinanceGigsTab() {
               borderRadius: 16,
               border: "none",
               cursor: "pointer",
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: 500,
               background: active ? "rgba(255,179,71,0.15)" : "var(--c-bg-ter)",
               color: active ? "var(--c-warn)" : "var(--c-muted)",
@@ -6293,7 +6331,7 @@ function FinanceGigsTab() {
                 borderRadius: 7,
                 background: "rgba(var(--c-brand-rgb),0.15)",
                 color: "var(--c-brand)",
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: 600,
                 textDecoration: "none",
                 whiteSpace: "nowrap",
@@ -6306,7 +6344,7 @@ function FinanceGigsTab() {
         ),
         React.createElement(
           "div",
-          { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.6, marginBottom: 8 } },
+          { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.6, marginBottom: 8 } },
           gig.note,
         ),
         gig.scamWarning &&
@@ -6318,7 +6356,7 @@ function FinanceGigsTab() {
                 background: "rgba(255,107,107,0.08)",
                 borderRadius: 8,
                 border: "1px solid rgba(255,107,107,0.2)",
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-red)",
                 lineHeight: 1.5,
                 marginBottom: 8,
@@ -6334,7 +6372,7 @@ function FinanceGigsTab() {
             "span",
             {
               style: {
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-muted)",
                 background: "var(--c-bg-ter)",
                 padding: "3px 8px",
@@ -6348,7 +6386,7 @@ function FinanceGigsTab() {
             "span",
             {
               style: {
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-muted)",
                 background: "var(--c-bg-ter)",
                 padding: "3px 8px",
@@ -6363,7 +6401,7 @@ function FinanceGigsTab() {
               "span",
               {
                 style: {
-                  fontSize: 11,
+                  fontSize: 13,
                   color: "var(--c-brand)",
                   background: "rgba(var(--c-brand-rgb),0.1)",
                   padding: "3px 8px",
@@ -6377,7 +6415,7 @@ function FinanceGigsTab() {
               "span",
               {
                 style: {
-                  fontSize: 11,
+                  fontSize: 13,
                   color: "var(--c-warn)",
                   background: "rgba(255,179,71,0.1)",
                   padding: "3px 8px",
@@ -6394,7 +6432,7 @@ function FinanceGigsTab() {
       { style: { marginTop: 4 } },
       React.createElement(
         "div",
-        { style: { fontSize: 11, color: "var(--c-muted)", lineHeight: 1.7 } },
+        { style: { fontSize: 13, color: "var(--c-muted)", lineHeight: 1.7 } },
         "None of these are get-rich schemes. The ones that build real income take consistency, not luck. Start with one. Do it well. Let it grow.",
       ),
     ),
@@ -6808,7 +6846,7 @@ function FinanceFloorTab({
         ),
         React.createElement(
           "div",
-          { style: { fontSize: 11, color: "var(--c-muted)", textAlign: "center", marginTop: 6 } },
+          { style: { fontSize: 13, color: "var(--c-muted)", textAlign: "center", marginTop: 6 } },
           goal.paused && goal.pauseUntil
             ? "Starts again in " +
                 monthShortLabel(goal.pauseUntil) +
@@ -6862,7 +6900,7 @@ function FinanceFloorTab({
             borderRadius: 8,
             background: "var(--c-bg-ter)",
             color: "var(--c-text)",
-            fontSize: 13,
+            fontSize: 14,
             border: "1px solid var(--c-border)",
             outline: "none",
             marginBottom: 8,
@@ -7106,7 +7144,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
               background: "var(--c-bg-ter)",
               border: "1px solid var(--c-border)",
               color: "var(--c-text)",
-              fontSize: 13,
+              fontSize: 14,
               outline: "none",
             },
           },
@@ -7127,7 +7165,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
           background: "var(--c-bg-ter)",
           border: "1px solid var(--c-border)",
           color: "var(--c-text)",
-          fontSize: 13,
+          fontSize: 14,
           outline: "none",
           marginBottom: 8,
         },
@@ -7147,7 +7185,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
             background: "var(--c-bg-ter)",
             border: "1px solid var(--c-border)",
             color: "var(--c-text)",
-            fontSize: 13,
+            fontSize: 14,
             outline: "none",
           },
         }),
@@ -7186,7 +7224,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
             background: "var(--c-bg-sec)",
             border: "1px solid var(--c-border)",
             color: "var(--c-text)",
-            fontSize: 12,
+            fontSize: 14,
             outline: "none",
           },
         },
@@ -7205,7 +7243,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
             background: "var(--c-bg-sec)",
             border: "1px solid var(--c-border)",
             color: "var(--c-text)",
-            fontSize: 12,
+            fontSize: 14,
             outline: "none",
           },
         },
@@ -7307,7 +7345,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
         React.createElement("div", { style: { fontSize: 13 } }, "No spending logged yet."),
         React.createElement(
           "div",
-          { style: { fontSize: 11, marginTop: 4 } },
+          { style: { fontSize: 13, marginTop: 4 } },
           "Add purchases above to start tracking.",
         ),
       ),
@@ -7338,7 +7376,7 @@ function FinanceExpenseTab({ expenses: expenses, setExpenses: setExpenses }) {
           ),
           React.createElement(
             "div",
-            { style: { fontSize: 11, color: "var(--c-muted)" } },
+            { style: { fontSize: 13, color: "var(--c-muted)" } },
             e.date,
             " · ",
             e.category,
@@ -7389,7 +7427,7 @@ function victisCreatedBy() {
           color: "var(--c-muted)",
           textDecoration: "underline",
           display: "inline-block",
-          padding: "6px 4px",
+          padding: "15px 8px",
         },
       },
       "Created by Victis Systems",
@@ -8379,7 +8417,7 @@ function FinanceApp({
             "div",
             {
               style: {
-                fontSize: 11,
+                fontSize: 13,
                 color: "var(--c-brand)",
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
